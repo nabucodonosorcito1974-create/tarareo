@@ -451,7 +451,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
       </div>
       <div class="mando">
         <div class="cab"><span>Velocidad</span><span class="msg">% del original</span></div>
-        <div class="lectura"><button class="btn" id="velMenos" type="button" aria-label="Más lento">−</button><output id="velOut">100 %</output><button class="btn" id="velMas" type="button" aria-label="Más rápido">+</button></div>
+        <div class="lectura"><button class="btn" id="velMenos" type="button" aria-label="Más lento" title="1 %. Mantén pulsado para ir más deprisa" style="touch-action:manipulation;user-select:none;-webkit-user-select:none">−</button><output id="velOut">100 %</output><button class="btn" id="velMas" type="button" aria-label="Más rápido" title="1 %. Mantén pulsado para ir más deprisa" style="touch-action:manipulation;user-select:none;-webkit-user-select:none">+</button></div>
         <div class="seg" id="velChips"><button data-v="25" type="button">25</button><button data-v="50" type="button">50</button><button data-v="75" type="button">75</button><button data-v="100" type="button">100</button><button data-v="150" type="button">150</button><button data-v="200" type="button">200</button><button data-v="400" type="button">400</button></div>
         <small id="velTxt"></small>
       </div>
@@ -505,7 +505,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
     </div>
   </section>
 
-  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 20-12-2026 17:30</p>
+  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 20-12-2026 20:20</p>
 </div>
 <script>
 function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -1852,8 +1852,16 @@ function refrescar(){
 function cambio(){ refrescar(); pintarMandos(); if(typeof PT!=='undefined'&&PT&&E.midi&&!E.audio){ clearTimeout(E.ptT); E.ptT=setTimeout(()=>{ const t=PT.tono; PT.mapa=null; opcionesPartitura(); PT.tono=t; $('ptTono').value=t; pintarPartitura(); },300); } }
 $('semMenos').onclick=()=>{ E.semis=Math.max(-24,E.semis-1); cambio(); };
 $('semMas').onclick=()=>{ E.semis=Math.min(24,E.semis+1); cambio(); };
-$('velMenos').onclick=()=>{ E.vel=Math.max(5,E.vel-5); cambio(); };
-$('velMas').onclick=()=>{ E.vel=Math.min(400,E.vel+5); cambio(); };
+// velocidad de 1 en 1 %; si se mantiene pulsado, sigue cambiando sola
+for(const [id,paso] of [['velMenos',-1],['velMas',1]]){
+  const b=$(id); let espera=0, rep=0, seguida=false;
+  const mueve=()=>{ E.vel=Math.max(5,Math.min(400,Math.round((E.vel+paso)*100)/100)); cambio(); };
+  const suelta=()=>{ clearTimeout(espera); clearInterval(rep); espera=rep=0; };
+  b.addEventListener('pointerdown',e=>{ if(e.button) return; suelta(); seguida=false; espera=setTimeout(()=>{ seguida=true; mueve(); rep=setInterval(mueve,80); },400); });
+  for(const ev of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev,suelta);
+  addEventListener('blur',suelta); b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.onclick=()=>{ if(seguida){ seguida=false; return; } mueve(); };
+}
 document.querySelectorAll('#semChips button').forEach(b=>b.onclick=()=>{ E.semis=+b.dataset.v; cambio(); });
 document.querySelectorAll('#velChips button').forEach(b=>b.onclick=()=>{ E.vel=+b.dataset.v; cambio(); });
 document.querySelectorAll('#revChips button').forEach(b=>b.onclick=()=>{ E.reverb=b.dataset.v; cambio(); });
