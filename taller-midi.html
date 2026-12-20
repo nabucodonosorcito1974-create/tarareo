@@ -11,6 +11,7 @@
 </head>
 <body>
 <title>Taller Musical - Midi&amp;MP3</title>
+<meta name="claude:search" content="Taller Musical: mesa de trabajo para MIDI y MP3. Cambia tono y velocidad, mezcla por canales, convierte MIDI a MP3 con soundfonts, separa canciones en pistas, iguala el tempo de un cover y convierte partituras en PDF a MIDI.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -38,6 +39,11 @@ body{ background:var(--bg); color:var(--ink); font:15px/1.5 var(--body); }
 h1{ font:700 clamp(36px,9vw,56px)/0.95 var(--display); letter-spacing:-0.025em; margin:0; }
 h1 i{ font-style:normal; color:var(--ambar); }
 h1 .h1-sub{ font-size:0.36em; font-weight:600; letter-spacing:0; color:var(--muted); vertical-align:0.3em; white-space:nowrap; }
+.pdf-zona{ display:flex; flex-direction:column; gap:8px; }
+.pdf-msg{ flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
+.pdf-ctl{ display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; font-size:13.5px; }
+.pdf-ctl label{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.pdf-ctl input[type=number]{ width:4.6em; padding:4px 6px; }
 .ig-fila{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; }
 .ig-fila .info{ flex:1 1 140px; min-width:0; color:var(--muted); font-size:13.5px; overflow-wrap:anywhere; }
 .ig-fila .info b{ color:var(--ink); }
@@ -302,15 +308,28 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
 <div class="wrap">
   <header>
     <h1>Taller <i>Musical</i> <small class="h1-sub">- Midi&amp;MP3</small></h1>
-    <p class="sub">Cambia el tono y la velocidad de un MIDI o de una canción (MP3, WAV…) por separado y guárdalo en MP3. Y lleva un cover al tempo del original.</p>
+    <p class="sub">Cambia el tono y la velocidad de un MIDI o de una canción (MP3, WAV…) por separado y guárdalo en MP3. Pasa una partitura en PDF a MIDI. Y lleva un cover al tempo del original.</p>
   </header>
 
   <section class="tarjeta">
     <h2>Archivos</h2>
     <div class="fila">
-      <label class="btn prim" for="fMidi" title="Haz clic o arrastra aquí un .mid, .kar o .mp3">Elegir MIDI o MP3</label><button class="btn" id="nuevoMidi" type="button" title="Empezar sin ningún MIDI, para grabar tu instrumento desde cero">＋ MIDI vacío</button><input type="file" id="fMidi" accept=".mid,.midi,.kar,audio/midi,audio/x-midi,audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" hidden>
+      <label class="btn prim" for="fMidi" title="Haz clic o arrastra aquí un .mid, .kar, .mp3 o una partitura en .pdf">Elegir MIDI, MP3 o PDF</label><button class="btn" id="nuevoMidi" type="button" title="Empezar sin ningún MIDI, para grabar tu instrumento desde cero">＋ MIDI vacío</button><input type="file" id="fMidi" accept=".pdf,application/pdf,.mid,.midi,.kar,audio/midi,audio/x-midi,audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" hidden>
       <span class="info" id="infoMidi"></span>
       <button class="btn mini" id="bAbrir" type="button" aria-expanded="false">🔍 Buscar MIDI / KAR</button>
+    </div>
+    <div class="pdf-zona" id="pdfZona" hidden>
+      <div class="fila">
+        <span class="msg pdf-msg" id="pdfMsg" aria-live="polite"></span>
+        <button class="btn mini" id="pdfCancelar" type="button" hidden>Cancelar</button>
+        <span class="pdf-ctl" id="pdfCtl" hidden>
+          <label title="Velocidad con la que se escribe el MIDI. Al cambiarla se vuelve a montar desde la partitura.">♩ = <input type="number" id="pdfBpm" min="30" max="280" step="1" value="100"></label>
+          <label id="pdfRepL" title="Tocar dos veces lo que va entre signos de repetición, con sus casillas de 1.ª y 2.ª. Al cambiarlo se vuelve a montar desde la partitura."><input type="checkbox" id="pdfRep" checked> Repeticiones</label>
+          <button class="btn mini" id="pdfGuardar" type="button">💾 Guardar MIDI</button>
+        </span>
+      </div>
+      <div class="progreso" id="pdfProg"><i id="pdfBarra"></i></div>
+      <p class="msg" id="pdfAviso" style="margin:0" hidden></p>
     </div>
     <div class="usb" id="usb">
       <div class="usb-fila">
@@ -486,7 +505,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
     </div>
   </section>
 
-  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 20-11-2026 00:35</p>
+  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 20-12-2026 17:30</p>
 </div>
 <script>
 function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -1850,9 +1869,42 @@ function cargarMidi(bytes, nombre){
 }
 $('fMidi').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
   const b=new Uint8Array(await f.arrayBuffer());
+  if(/\.pdf$/i.test(f.name) || b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46){ cargarPdf(b, f.name.replace(/\.pdf$/i,'')); return; }
+  if(PDFP.ocupado) PDFP.cancelar(); $('pdfZona').hidden=true;
   if(b[0]===0x4D&&b[1]===0x54&&b[2]===0x68&&b[3]===0x64 || /\.(mid|midi|kar)$/i.test(f.name)){ salirAudio(); E.extOrig=/\.kar$/i.test(f.name)?'kar':'mid'; cargarMidi(b, f.name.replace(/\.(mid|midi|kar)$/i,'')); }
   else cargarAudioArchivo(b, f.name);
 };
+// ---- Partitura en PDF: se lee en el propio equipo y se carga como un MIDI más (lib/partitura-pdf.js) ----
+const PDFP={lec:null, nombre:'', bytes:null, ocupado:false, cancela:false, cancelar(){ this.cancela=true; try{ window.PartituraPDF&&PartituraPDF.soltar(); }catch(e){} }};
+async function cargarPdf(b, nombre){
+  if(PDFP.ocupado){ $('pdfMsg').textContent='Ya estoy leyendo una partitura: espera o cancela.'; return; }
+  PDFP.ocupado=true; PDFP.cancela=false; let wake=null; $('error').textContent='';
+  $('pdfZona').hidden=false; $('pdfCtl').hidden=true; $('pdfAviso').hidden=true; $('pdfCancelar').hidden=false; $('pdfProg').hidden=false; $('pdfBarra').style.width='0';
+  try{ wake=await navigator.wakeLock.request('screen'); }catch(e){}
+  const t0=performance.now();
+  try{
+    if(!window.PartituraPDF){ $('pdfMsg').textContent='Cargando el lector…'; await cargarScript('lib/partitura-pdf.js'); }
+    const lec=await PartituraPDF.leer(b,{cancelado:()=>PDFP.cancela, aviso:(t,p)=>{ if(PDFP.cancela) return; $('pdfMsg').textContent=t; if(p!=null) $('pdfBarra').style.width=Math.round(p*100)+'%'; }});
+    if(PDFP.cancela) throw new Error('cancelado');
+    PartituraPDF.midi(lec,{nombre});                       // si no hay notas, avisa antes de tocar lo que hubiera abierto
+    PDFP.lec=lec; PDFP.nombre=nombre; $('pdfBpm').value=lec.bpm||100; $('pdfRep').checked=true;
+    montarPdf(); $('pdfCtl').hidden=false; $('pdfMsg').title='Leída en '+fmt((performance.now()-t0)/1000);
+  }catch(e){ $('pdfMsg').textContent= e.message==='cancelado'||PDFP.cancela ? 'Lectura cancelada.' : 'No he podido convertir el PDF: '+(e.message||e); if(!PDFP.cancela) console.error(e); }
+  finally{ PDFP.ocupado=false; $('pdfCancelar').hidden=true; $('pdfProg').hidden=true; try{ if(window.PartituraPDF) PartituraPDF.soltar(); }catch(e){} try{ wake&&wake.release(); }catch(e){} }
+}
+function montarPdf(){
+  if(!PDFP.lec) return; const bpm=Math.max(30,Math.min(280,Math.round(+$('pdfBpm').value||100))); $('pdfBpm').value=bpm;
+  const r=PartituraPDF.midi(PDFP.lec,{bpm, repeticiones:$('pdfRep').checked, nombre:PDFP.nombre}); PDFP.bytes=r.bytes;
+  salirAudio(); E.extOrig='mid'; cargarMidi(r.bytes, PDFP.nombre);
+  $('pdfRepL').hidden=!r.repite;
+  $('pdfMsg').textContent='Partitura leída: '+r.compases+' compases, '+r.notas+' notas'+(r.nombres.length>1?' en '+r.nombres.length+' pistas':'')+'.';
+  const av=[]; if(r.dudosos.length) av.push('No me cuadra la duración en '+(r.dudosos.length===1?'el compás ':'los compases ')+r.dudosos.slice(0,14).join(', ')+(r.dudosos.length>14?'… ('+r.dudosos.length+' en total)':'')+': repásalos.');
+  if(r.multi) av.push('Hay silencios de varios compases y no leo cuántos son: ahí puede faltar tiempo.');
+  $('pdfAviso').textContent=av.join(' '); $('pdfAviso').hidden=!av.length;
+}
+$('pdfBpm').onchange=()=>montarPdf(); $('pdfRep').onchange=()=>montarPdf();
+$('pdfCancelar').onclick=()=>{ PDFP.cancelar(); $('pdfMsg').textContent='Cancelando…'; };
+$('pdfGuardar').onclick=()=>{ if(PDFP.bytes) guardar(PDFP.bytes, PDFP.nombre.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g,'_'), 'mid', 'audio/midi', 'pdfMsg'); };
 // el soundfont se guarda en disco (no en memoria) para no tener que elegirlo cada vez
 async function guardarSf(file){
   E.sfNoGuardado=false;
@@ -3421,7 +3473,7 @@ $('nuevoMidi').onclick=()=>{ if(typeof salirAudio==='function') salirAudio(); E.
   // Si se suelta fuera de un botón, que el navegador no abra el archivo; si es MIDI/MP3, se carga igual
   addEventListener('dragover',e=>e.preventDefault());
   addEventListener('drop',e=>{ e.preventDefault(); const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
-    if(f && /\.(mid|midi|kar|mp3|wav|m4a|flac|ogg|aac)$/i.test(f.name)) $('fMidi').onchange({target:{files:[f],value:''}}); });
+    if(f && /\.(pdf|mid|midi|kar|mp3|wav|m4a|flac|ogg|aac)$/i.test(f.name)) $('fMidi').onchange({target:{files:[f],value:''}}); });
 })();
 
 /* «Elegir soundfont»: con el selector de archivos del sistema (Chrome/Edge) el navegador recuerda la carpeta
@@ -3651,6 +3703,5 @@ function seguirPartitura(){
 }cargarMidi(b64(EJEMPLO_B64), 'Himno de la alegría (ejemplo)');
 pintarInfo(); recuperarSf();
 </script>
-
 </body>
 </html>
