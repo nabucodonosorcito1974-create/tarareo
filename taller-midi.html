@@ -44,6 +44,18 @@ h1 .h1-sub{ font-size:0.36em; font-weight:600; letter-spacing:0; color:var(--mut
 .pdf-ctl{ display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; font-size:13.5px; }
 .pdf-ctl label{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .pdf-ctl input[type=number]{ width:4.6em; padding:4px 6px; }
+.pdf-lista{ display:flex; flex-direction:column; gap:6px; }
+.pdf-lista:empty{ display:none; }
+.pz{ border:1px solid var(--line); border-radius:8px; padding:6px 8px; display:flex; flex-direction:column; gap:3px; }
+.pz.soltar,.pdf-zona.soltar .pz:last-child{ outline:2px dashed var(--ambar); }
+.pz-cab,.pz-p{ display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; font-size:13.5px; }
+.pz-cab b{ white-space:nowrap; }
+.pz-cab .msg{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.pz-p input[type=text]{ flex:1 1 9em; min-width:6em; padding:3px 6px; font:inherit; }
+.pz-p select,.pz-cab select{ padding:3px 4px; font:inherit; max-width:13em; }
+.pz-p.off input[type=text],.pz-p.off select{ opacity:.45; }
+.pz-x{ padding:2px 8px; }
+@media(max-width:600px){ .pz-p select{ flex:1 1 38%; max-width:none; } .pz-p input[type=text]{ flex:1 1 70%; } .pz-cab .msg{ flex:1 1 8em; } }
 .ig-fila{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; }
 .ig-fila .info{ flex:1 1 140px; min-width:0; color:var(--muted); font-size:13.5px; overflow-wrap:anywhere; }
 .ig-fila .info b{ color:var(--ink); }
@@ -314,7 +326,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
   <section class="tarjeta">
     <h2>Archivos</h2>
     <div class="fila">
-      <label class="btn prim" for="fMidi" title="Haz clic o arrastra aquí un .mid, .kar, .mp3 o una partitura en .pdf">Elegir MIDI, MP3 o PDF</label><button class="btn" id="nuevoMidi" type="button" title="Empezar sin ningún MIDI, para grabar tu instrumento desde cero">＋ MIDI vacío</button><input type="file" id="fMidi" accept=".pdf,application/pdf,.mid,.midi,.kar,audio/midi,audio/x-midi,audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" hidden>
+      <label class="btn prim" for="fMidi" title="Haz clic o arrastra aquí un .mid, .kar, .mp3 o una partitura en .pdf (puedes elegir varios PDF de la misma pieza)">Elegir MIDI, MP3 o PDF</label><button class="btn" id="nuevoMidi" type="button" title="Empezar sin ningún MIDI, para grabar tu instrumento desde cero">＋ MIDI vacío</button><input type="file" id="fMidi" multiple accept=".pdf,application/pdf,.mid,.midi,.kar,audio/midi,audio/x-midi,audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" hidden>
       <span class="info" id="infoMidi"></span>
       <button class="btn mini" id="bAbrir" type="button" aria-expanded="false">🔍 Buscar MIDI / KAR</button>
     </div>
@@ -322,13 +334,15 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
       <div class="fila">
         <span class="msg pdf-msg" id="pdfMsg" aria-live="polite"></span>
         <button class="btn mini" id="pdfCancelar" type="button" hidden>Cancelar</button>
-        <span class="pdf-ctl" id="pdfCtl" hidden>
-          <label title="Velocidad con la que se escribe el MIDI. Al cambiarla se vuelve a montar desde la partitura.">♩ = <input type="number" id="pdfBpm" min="30" max="280" step="1" value="100"></label>
-          <label id="pdfRepL" title="Tocar dos veces lo que va entre signos de repetición, con sus casillas de 1.ª y 2.ª. Al cambiarlo se vuelve a montar desde la partitura."><input type="checkbox" id="pdfRep" checked> Repeticiones</label>
-          <button class="btn mini" id="pdfGuardar" type="button">💾 Guardar MIDI</button>
-        </span>
       </div>
-      <div class="progreso" id="pdfProg"><i id="pdfBarra"></i></div>
+      <div class="progreso" id="pdfProg" hidden><i id="pdfBarra"></i></div>
+      <div class="pdf-lista" id="pdfLista"></div>
+      <div class="pdf-ctl" id="pdfCtl" hidden>
+        <label class="btn mini" for="fPdfMas" title="Otro PDF de la misma pieza: otro instrumento o las páginas que siguen. También puedes arrastrarlo aquí.">＋ Añadir PDF</label><input type="file" id="fPdfMas" accept=".pdf,application/pdf" multiple hidden>
+        <label title="Velocidad con la que se escribe el MIDI">♩ = <input type="number" id="pdfBpm" min="30" max="280" step="1" value="100"></label>
+        <label id="pdfRepL" title="Tocar dos veces lo que va entre signos de repetición, con sus casillas de 1.ª y 2.ª"><input type="checkbox" id="pdfRep" checked> Repeticiones</label>
+        <button class="btn mini" id="pdfGuardar" type="button">💾 Guardar MIDI</button>
+      </div>
       <p class="msg" id="pdfAviso" style="margin:0" hidden></p>
     </div>
     <div class="usb" id="usb">
@@ -505,7 +519,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
     </div>
   </section>
 
-  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 20-12-2026 20:20</p>
+  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 29-12-2026 00:45</p>
 </div>
 <script>
 function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -1875,44 +1889,103 @@ function cargarMidi(bytes, nombre){
   if(typeof HIST!=='undefined'){ HIST.length=0; E.sel.clear(); E.vista={zoom:1,ini:0}; }
   limpiar(); pintarMandos(); pintarInfo(); asegurarSonidos(); if(typeof usbNuevoMidi==='function') usbNuevoMidi(); if(typeof partituraNueva==='function') partituraNueva();
 }
-$('fMidi').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  const b=new Uint8Array(await f.arrayBuffer());
-  if(/\.pdf$/i.test(f.name) || b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46){ cargarPdf(b, f.name.replace(/\.pdf$/i,'')); return; }
-  if(PDFP.ocupado) PDFP.cancelar(); $('pdfZona').hidden=true;
+$('fMidi').onchange=async e=>{ const fs=[...(e.target.files||[])]; e.target.value=''; if(!fs.length) return;
+  const pdfs=fs.filter(esPdf); if(pdfs.length){ pdfNuevaPieza(pdfs); return; }
+  const f=fs[0], b=new Uint8Array(await f.arrayBuffer());
+  if(b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46){ pdfNuevaPieza([f]); return; }
+  if(PDFP.ocupado) PDFP.cancelar(); PDFP.piezas=[]; PDFP.cola=[]; $('pdfZona').hidden=true;
   if(b[0]===0x4D&&b[1]===0x54&&b[2]===0x68&&b[3]===0x64 || /\.(mid|midi|kar)$/i.test(f.name)){ salirAudio(); E.extOrig=/\.kar$/i.test(f.name)?'kar':'mid'; cargarMidi(b, f.name.replace(/\.(mid|midi|kar)$/i,'')); }
   else cargarAudioArchivo(b, f.name);
 };
-// ---- Partitura en PDF: se lee en el propio equipo y se carga como un MIDI más (lib/partitura-pdf.js) ----
-const PDFP={lec:null, nombre:'', bytes:null, ocupado:false, cancela:false, cancelar(){ this.cancela=true; try{ window.PartituraPDF&&PartituraPDF.soltar(); }catch(e){} }};
-async function cargarPdf(b, nombre){
-  if(PDFP.ocupado){ $('pdfMsg').textContent='Ya estoy leyendo una partitura: espera o cancela.'; return; }
+// ---- Partituras en PDF: cada PDF es una parte de la misma pieza; se leen aquí mismo (lib/partitura-pdf.js) ----
+const esPdf=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
+const PDFP={piezas:[], cola:[], fallos:[], sig:1, bytes:null, nombre:'', ocupado:false, cancela:false,
+  cancelar(){ this.cancela=true; this.cola=[]; try{ window.PartituraPDF&&PartituraPDF.soltar(); }catch(e){} }};
+function pdfNuevaPieza(files){ if(PDFP.ocupado) PDFP.cancelar(); PDFP.piezas=[]; PDFP.fallos=[]; PDFP.sig=1; PDFP.bytes=null; $('pdfRep').checked=true; $('pdfCtl').hidden=true; $('pdfAviso').hidden=true; pdfPintar(); pdfEncolar(files); }
+function pdfEncolar(files){ PDFP.cola.push(...files); $('pdfZona').hidden=false; if(!PDFP.ocupado) pdfLeerCola(); }
+async function pdfLeerCola(){
+  // espera a que termine un «Cancelar» anterior
+  while(PDFP.ocupado) await new Promise(r=>setTimeout(r,100));
   PDFP.ocupado=true; PDFP.cancela=false; let wake=null; $('error').textContent='';
-  $('pdfZona').hidden=false; $('pdfCtl').hidden=true; $('pdfAviso').hidden=true; $('pdfCancelar').hidden=false; $('pdfProg').hidden=false; $('pdfBarra').style.width='0';
+  $('pdfCancelar').hidden=false; $('pdfProg').hidden=false; $('pdfBarra').style.width='0';
   try{ wake=await navigator.wakeLock.request('screen'); }catch(e){}
-  const t0=performance.now();
   try{
     if(!window.PartituraPDF){ $('pdfMsg').textContent='Cargando el lector…'; await cargarScript('lib/partitura-pdf.js'); }
-    const lec=await PartituraPDF.leer(b,{cancelado:()=>PDFP.cancela, aviso:(t,p)=>{ if(PDFP.cancela) return; $('pdfMsg').textContent=t; if(p!=null) $('pdfBarra').style.width=Math.round(p*100)+'%'; }});
-    if(PDFP.cancela) throw new Error('cancelado');
-    PartituraPDF.midi(lec,{nombre});                       // si no hay notas, avisa antes de tocar lo que hubiera abierto
-    PDFP.lec=lec; PDFP.nombre=nombre; $('pdfBpm').value=lec.bpm||100; $('pdfRep').checked=true;
-    montarPdf(); $('pdfCtl').hidden=false; $('pdfMsg').title='Leída en '+fmt((performance.now()-t0)/1000);
-  }catch(e){ $('pdfMsg').textContent= e.message==='cancelado'||PDFP.cancela ? 'Lectura cancelada.' : 'No he podido convertir el PDF: '+(e.message||e); if(!PDFP.cancela) console.error(e); }
-  finally{ PDFP.ocupado=false; $('pdfCancelar').hidden=true; $('pdfProg').hidden=true; try{ if(window.PartituraPDF) PartituraPDF.soltar(); }catch(e){} try{ wake&&wake.release(); }catch(e){} }
+    while(PDFP.cola.length && !PDFP.cancela){
+      const f=PDFP.cola.shift(), nombre=f.name.replace(/\.pdf$/i,''), n=PDFP.sig, t0=performance.now();
+      const pre=()=>'PDF nº'+n+' «'+nombre+'»'+(PDFP.cola.length?' (y '+PDFP.cola.length+' más)':'')+' · ';
+      try{
+        const lec=await PartituraPDF.leer(new Uint8Array(await f.arrayBuffer()),{cancelado:()=>PDFP.cancela, aviso:(t,p)=>{ if(PDFP.cancela) return; $('pdfMsg').textContent=pre()+t; if(p!=null) $('pdfBarra').style.width=Math.round(p*100)+'%'; }});
+        if(PDFP.cancela) break;
+        const r=PartituraPDF.pistasDe(lec,{});
+        if(!r.pistas.some(p=>p.notas.length)) throw new Error('he encontrado los pentagramas, pero no he podido leer ninguna nota');
+        PDFP.sig++; pdfAnadir({n, nombre, lec, r, seg:Math.round((performance.now()-t0)/1000)});
+        if(lec.bpm&&PDFP.piezas.length===1) $('pdfBpm').value=lec.bpm;
+        pdfPintar(); pdfMontar();
+      }catch(e){ if(PDFP.cancela||e.message==='cancelado') break; console.error(e); PDFP.fallos.push('«'+nombre+'» no se ha podido leer: '+(e.message||e)+'.'); pdfAvisos(); }
+    }
+    $('pdfMsg').textContent= PDFP.cancela ? 'Lectura cancelada.' : pdfResumen();
+  }catch(e){ console.error(e); $('pdfMsg').textContent='No he podido abrir el lector de partituras: '+(e.message||e); }
+  finally{ PDFP.ocupado=false; $('pdfCancelar').hidden=true; $('pdfProg').hidden=true; try{ if(window.PartituraPDF) PartituraPDF.soltar(); }catch(e){} try{ wake&&wake.release(); }catch(e){}
+    $('pdfCtl').hidden=!PDFP.piezas.length; if(!PDFP.piezas.length&&!PDFP.fallos.length&&!PDFP.cancela) $('pdfZona').hidden=true;
+    if(PDFP.cola.length) setTimeout(pdfLeerCola,0); }
 }
-function montarPdf(){
-  if(!PDFP.lec) return; const bpm=Math.max(30,Math.min(280,Math.round(+$('pdfBpm').value||100))); $('pdfBpm').value=bpm;
-  const r=PartituraPDF.midi(PDFP.lec,{bpm, repeticiones:$('pdfRep').checked, nombre:PDFP.nombre}); PDFP.bytes=r.bytes;
-  salirAudio(); E.extOrig='mid'; cargarMidi(r.bytes, PDFP.nombre);
-  $('pdfRepL').hidden=!r.repite;
-  $('pdfMsg').textContent='Partitura leída: '+r.compases+' compases, '+r.notas+' notas'+(r.nombres.length>1?' en '+r.nombres.length+' pistas':'')+'.';
-  const av=[]; if(r.dudosos.length) av.push('No me cuadra la duración en '+(r.dudosos.length===1?'el compás ':'los compases ')+r.dudosos.slice(0,14).join(', ')+(r.dudosos.length>14?'… ('+r.dudosos.length+' en total)':'')+': repásalos.');
-  if(r.multi) av.push('Hay silencios de varios compases y no leo cuántos son: ahí puede faltar tiempo.');
-  $('pdfAviso').textContent=av.join(' '); $('pdfAviso').hidden=!av.length;
+// pistas por defecto: instrumento por el nombre escrito en la partitura (o el del archivo) y el primer canal libre
+function pdfAnadir(z){
+  const usados=new Set(PDFP.piezas.flatMap(x=>x.pistas.map(p=>p.ch))), sola=z.r.pistas.length===1;
+  z.modo='junto';
+  z.pistas=z.r.pistas.map(p=>{ const txt=p.etiqueta||(sola||p.doble?z.nombre:''), ins=PartituraPDF.instrumento(txt)||{prog:0};
+    let ch=9; if(!ins.bateria){ ch=0; while(ch<16&&(usados.has(ch)||ch===9)) ch++; if(ch>=16) ch=0; } usados.add(ch);
+    return {nombre:p.nombre||z.nombre, usar:p.notas.length>0, ch, prog:ins.prog}; });
+  PDFP.piezas.push(z);
 }
-$('pdfBpm').onchange=()=>montarPdf(); $('pdfRep').onchange=()=>montarPdf();
+// «a continuación»: hereda pistas, canales e instrumentos del PDF anterior
+function pdfHeredar(i){ const a=PDFP.piezas[i-1], z=PDFP.piezas[i]; if(!a) return; z.pistas.forEach((p,k)=>{ const q=a.pistas[k]; if(q){ p.nombre=q.nombre; p.ch=q.ch; p.prog=q.prog; p.usar=q.usar&&p.usar; } }); }
+function pdfPintar(){
+  const ops=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  $('pdfLista').innerHTML=PDFP.piezas.map((z,i)=>'<div class="pz" data-i="'+i+'"><div class="pz-cab"><b>nº'+(i+1)+'</b><span class="msg">'+esc(z.nombre)+' · '+z.r.compases+' compases'+(z.seg?' · leído en '+fmt(z.seg):'')+'</span>'+
+    (i? '<select data-c="modo" title="Cómo encaja con el PDF de arriba"><option value="junto"'+(z.modo==='junto'?' selected':'')+'>suena a la vez que nº'+i+'</option><option value="sigue"'+(z.modo==='sigue'?' selected':'')+'>sigue después de nº'+i+'</option></select><button class="btn mini pz-x" type="button" data-c="subir" title="Subir">↑</button>' : '')+
+    '<button class="btn mini pz-x" type="button" data-c="quitar" title="Quitar este PDF">✕</button></div>'+
+    z.pistas.map((p,k)=>'<div class="pz-p'+(p.usar?'':' off')+'" data-k="'+k+'"><input type="checkbox" data-c="usar"'+(p.usar?' checked':'')+' title="Incluir esta pista" aria-label="Incluir pista"><input type="text" data-c="nombre" value="'+esc(p.nombre)+'" aria-label="Nombre de la pista">'+
+      '<select data-c="ch" aria-label="Canal MIDI">'+ops(16,c=>'<option value="'+c+'"'+(c===p.ch?' selected':'')+'>Canal '+(c+1)+(c===9?' (batería)':'')+'</option>')+'</select>'+
+      '<select data-c="prog" aria-label="Instrumento"'+(p.ch===9?' disabled':'')+'>'+(p.ch===9?'<option>Batería</option>':ops(128,g=>'<option value="'+g+'"'+(g===p.prog?' selected':'')+'>'+String(g+1).padStart(3,'0')+' '+esc(GM128[g])+'</option>'))+'</select>'+
+      '<span class="msg">'+z.r.pistas[k].notas.length+' notas</span></div>').join('')+'</div>').join('');
+}
+$('pdfLista').addEventListener('change',e=>{ const t=e.target, c=t.dataset.c, i=+t.closest('.pz').dataset.i, z=PDFP.piezas[i]; if(!z) return;
+  if(c==='modo'){ z.modo=t.value; if(z.modo==='sigue') pdfHeredar(i); pdfPintar(); }
+  else { const p=z.pistas[+t.closest('.pz-p').dataset.k]; if(c==='usar'){ p.usar=t.checked; t.parentNode.classList.toggle('off',!p.usar); } else if(c==='nombre') p.nombre=t.value.trim()||p.nombre; else if(c==='ch'){ p.ch=+t.value; pdfPintar(); } else if(c==='prog') p.prog=+t.value; }
+  pdfMontarLuego(); });
+$('pdfLista').addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return; const i=+t.closest('.pz').dataset.i;
+  if(t.dataset.c==='quitar') PDFP.piezas.splice(i,1); else if(t.dataset.c==='subir'&&i>0){ const [z]=PDFP.piezas.splice(i,1); PDFP.piezas.splice(i-1,0,z); } else return;
+  if(PDFP.piezas[0]) PDFP.piezas[0].modo='junto';
+  pdfPintar(); if(PDFP.piezas.length) pdfMontar(); else { PDFP.bytes=null; $('pdfCtl').hidden=true; $('pdfAviso').hidden=true; $('pdfMsg').textContent='No queda ningún PDF. Elige o arrastra uno.'; } });
+function pdfMontarLuego(){ clearTimeout(PDFP.t); PDFP.t=setTimeout(pdfMontar,250); }
+function pdfResumen(){ if(!PDFP.piezas.length) return PDFP.fallos.length?'No he podido leer el PDF.':''; const m=E.midi; return 'Pieza de '+PDFP.piezas.length+' PDF'+(m?': '+fmt(m.duracion)+', '+m.notas+' notas':'')+(PDFP.npistas?' en '+PDFP.npistas+' pista'+(PDFP.npistas>1?'s':''):'')+'. Puedes añadir más PDF.'; }
+function pdfMontar(){
+  if(!PDFP.piezas.length) return; const bpm=Math.max(30,Math.min(280,Math.round(+$('pdfBpm').value||100))), rep=$('pdfRep').checked; $('pdfBpm').value=bpm;
+  const trozos=[], av=[]; let ini=0, largo=0, base=null, repite=false;
+  PDFP.piezas.forEach((z,i)=>{ const r=PartituraPDF.pistasDe(z.lec,{repeticiones:rep}); z.r=r; repite=repite||r.repite;
+    if(i&&z.modo==='sigue'){ ini+=largo; largo=0; base=null; }
+    if(base&&base.compases!==r.compases) av.push('nº'+(i+1)+' tiene '+r.compases+' compases y nº'+(PDFP.piezas.indexOf(base)+1)+' tiene '+base.compases+': puede que no encajen.');
+    if(!base) base=Object.assign(r,{}); largo=Math.max(largo,r.largo);
+    trozos.push({inicio:ini, meta:(!i||z.modo==='sigue')?r.meta:[], pistas:z.pistas.map((p,k)=>({...p, notas:r.pistas[k].notas})).filter(p=>p.usar)});
+    if(r.dudosos.length) av.push('nº'+(i+1)+': no me cuadra la duración en '+(r.dudosos.length===1?'el compás ':'los compases ')+r.dudosos.slice(0,12).join(', ')+(r.dudosos.length>12?'… ('+r.dudosos.length+')':'')+'.');
+    if(r.multi) av.push('nº'+(i+1)+': hay silencios de varios compases y no leo cuántos son.'); });
+  $('pdfRepL').hidden=!repite; PDFP.aviso=av; pdfAvisos();
+  if(!trozos.some(t=>t.pistas.length)){ $('pdfMsg').textContent='Marca al menos una pista.'; return; }
+  try{ const m=PartituraPDF.combinar(trozos,{bpm, nombre:PDFP.piezas[0].nombre}); PDFP.bytes=m.bytes; PDFP.nombre=PDFP.piezas[0].nombre; PDFP.npistas=m.nombres.length;
+    salirAudio(); E.extOrig='mid'; cargarMidi(m.bytes, PDFP.nombre); if(!PDFP.ocupado) $('pdfMsg').textContent=pdfResumen(); }
+  catch(e){ $('pdfMsg').textContent='No he podido montar el MIDI: '+(e.message||e); }
+}
+function pdfAvisos(){ const t=[...PDFP.fallos,...(PDFP.aviso||[])]; $('pdfAviso').textContent=t.join(' '); $('pdfAviso').hidden=!t.length; }
+$('fPdfMas').onchange=e=>{ const fs=[...(e.target.files||[])].filter(esPdf); e.target.value=''; if(fs.length) pdfEncolar(fs); };
+$('pdfBpm').onchange=()=>pdfMontar(); $('pdfRep').onchange=()=>pdfMontar();
 $('pdfCancelar').onclick=()=>{ PDFP.cancelar(); $('pdfMsg').textContent='Cancelando…'; };
 $('pdfGuardar').onclick=()=>{ if(PDFP.bytes) guardar(PDFP.bytes, PDFP.nombre.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g,'_'), 'mid', 'audio/midi', 'pdfMsg'); };
+// arrastrar PDF sobre la lista: se añaden a la pieza
+(function(){ const zona=$('pdfZona'), on=e=>{ e.preventDefault(); e.stopPropagation(); zona.classList.add('soltar'); }, off=()=>zona.classList.remove('soltar');
+  zona.addEventListener('dragenter',on); zona.addEventListener('dragover',on); zona.addEventListener('dragleave',e=>{ if(!zona.contains(e.relatedTarget)) off(); });
+  zona.addEventListener('drop',e=>{ e.preventDefault(); e.stopPropagation(); off(); const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(esPdf); if(fs.length) (PDFP.piezas.length||PDFP.ocupado?pdfEncolar:pdfNuevaPieza)(fs); }); })();
 // el soundfont se guarda en disco (no en memoria) para no tener que elegirlo cada vez
 async function guardarSf(file){
   E.sfNoGuardado=false;
@@ -3472,16 +3545,17 @@ $('nuevoMidi').onclick=()=>{ if(typeof salirAudio==='function') salirAudio(); E.
     const off=()=>lab.classList.remove('soltar');
     lab.addEventListener('dragenter',on); lab.addEventListener('dragover',on); lab.addEventListener('dragleave',off);
     lab.addEventListener('drop',e=>{ e.preventDefault(); e.stopPropagation(); off();
-      const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(!f) return;
-      if(inp.onchange) inp.onchange({target:{files:[f],value:''}});
+      const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])], f=fs[0]; if(!f) return;
+      if(inp.onchange) inp.onchange({target:{files:fs,value:''}});
       else { try{ const dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files; inp.dispatchEvent(new Event('change')); }catch(_){} }
     });
   };
   document.querySelectorAll('label[for]').forEach(enlaza);
   // Si se suelta fuera de un botón, que el navegador no abra el archivo; si es MIDI/MP3, se carga igual
   addEventListener('dragover',e=>e.preventDefault());
-  addEventListener('drop',e=>{ e.preventDefault(); const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
-    if(f && /\.(pdf|mid|midi|kar|mp3|wav|m4a|flac|ogg|aac)$/i.test(f.name)) $('fMidi').onchange({target:{files:[f],value:''}}); });
+  addEventListener('drop',e=>{ e.preventDefault(); const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])], f=fs[0], pdfs=fs.filter(esPdf);
+    if(pdfs.length&&(PDFP.piezas.length||PDFP.ocupado)) pdfEncolar(pdfs);   // con una pieza abierta, los PDF se añaden a ella
+    else if(f && /\.(pdf|mid|midi|kar|mp3|wav|m4a|flac|ogg|aac)$/i.test(f.name)) $('fMidi').onchange({target:{files:fs,value:''}}); });
 })();
 
 /* «Elegir soundfont»: con el selector de archivos del sistema (Chrome/Edge) el navegador recuerda la carpeta
