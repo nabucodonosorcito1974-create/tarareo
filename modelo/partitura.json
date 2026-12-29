@@ -1,1 +1,1 @@
-{"partitura-ojo": {"file": "partitura-ojo.gz", "parts": 3, "bytes": 24072951, "b64": true}, "partitura-lector": {"file": "partitura-lector.gz", "parts": 5, "bytes": 39067336, "b64": true}}
+{"partitura-ojo": {"file": "partitura-ojo.gz", "parts": 3, "bytes": 24072951, "b64": true}, "partitura-lector": {"file": "partitura-lector.gz", "parts": 5, "bytes": 39067336, "b64": true}, "partitura-lector-gpu": {"file": "partitura-lector-gpu.gz", "parts": 1, "bytes": 15290, "b64": true}}
