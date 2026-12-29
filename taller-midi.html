@@ -1907,7 +1907,7 @@ function pdfNuevaPieza(files){ if(PDFP.ocupado) PDFP.cancelar(); PDFP.piezas=[];
 function pdfEncolar(files){ PDFP.cola.push(...files); $('pdfZona').hidden=false; if(!PDFP.ocupado) pdfLeerCola(); }
 async function pdfLeerCola(){
   // espera a que termine un «Cancelar» anterior
-  while(PDFP.ocupado) await new Promise(r=>setTimeout(r,100));
+  while(PDFP.ocupado) await new Promise(r=>{ const c=new MessageChannel(); c.port1.onmessage=()=>r(); c.port2.postMessage(0); });
   PDFP.ocupado=true; PDFP.cancela=false; let wake=null; $('error').textContent='';
   $('pdfCancelar').hidden=false; $('pdfProg').hidden=false; $('pdfBarra').style.width='0';
   try{ wake=await navigator.wakeLock.request('screen'); }catch(e){}
@@ -1930,7 +1930,7 @@ async function pdfLeerCola(){
   }catch(e){ console.error(e); $('pdfMsg').textContent='No he podido abrir el lector de partituras: '+(e.message||e); }
   finally{ PDFP.ocupado=false; $('pdfCancelar').hidden=true; $('pdfProg').hidden=true; try{ if(window.PartituraPDF) PartituraPDF.soltar(); }catch(e){} try{ wake&&wake.release(); }catch(e){}
     $('pdfCtl').hidden=!PDFP.piezas.length; if(!PDFP.piezas.length&&!PDFP.fallos.length&&!PDFP.cancela) $('pdfZona').hidden=true;
-    if(PDFP.cola.length) setTimeout(pdfLeerCola,0); }
+    if(PDFP.cola.length) Promise.resolve().then(pdfLeerCola); }
 }
 // pistas por defecto: instrumento por el nombre escrito en la partitura (o el del archivo) y el primer canal libre
 function pdfAnadir(z){
