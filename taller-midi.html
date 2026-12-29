@@ -339,7 +339,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
       <div class="pdf-lista" id="pdfLista"></div>
       <div class="pdf-ctl" id="pdfCtl" hidden>
         <label class="btn mini" for="fPdfMas" title="Otro PDF de la misma pieza: otro instrumento o las páginas que siguen. También puedes arrastrarlo aquí.">＋ Añadir PDF</label><input type="file" id="fPdfMas" accept=".pdf,application/pdf" multiple hidden>
-        <label title="Velocidad con la que se escribe el MIDI">♩ = <input type="number" id="pdfBpm" min="30" max="280" step="1" value="100"></label>
+        <label title="Negras por minuto. Si la partitura está en 6/8 (o 9/8, 12/8) y marca ♩. = 124, aquí va 124 × 1,5 = 186">♩ = <input type="number" id="pdfBpm" min="30" max="280" step="1" value="100"></label>
         <label id="pdfRepL" title="Tocar dos veces lo que va entre signos de repetición, con sus casillas de 1.ª y 2.ª"><input type="checkbox" id="pdfRep" checked> Repeticiones</label>
         <button class="btn mini" id="pdfGuardar" type="button">💾 Guardar MIDI</button>
       </div>
@@ -519,7 +519,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
     </div>
   </section>
 
-  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 29-12-2026 00:45</p>
+  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 29-12-2026 02:30</p>
 </div>
 <script>
 function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -1920,7 +1920,7 @@ async function pdfLeerCola(){
         const r=PartituraPDF.pistasDe(lec,{});
         if(!r.pistas.some(p=>p.notas.length)) throw new Error('he encontrado los pentagramas, pero no he podido leer ninguna nota');
         PDFP.sig++; pdfAnadir({n, nombre, lec, r, seg:Math.round((performance.now()-t0)/1000)});
-        if(lec.bpm&&PDFP.piezas.length===1) $('pdfBpm').value=lec.bpm;
+        if(lec.bpm&&PDFP.piezas.length===1) $('pdfBpm').value=Math.round(lec.bpm*(r.compuesto?1.5:1));   // en 6/8, 9/8, 12/8 el tempo va por negra con puntillo
         pdfPintar(); pdfMontar();
       }catch(e){ if(PDFP.cancela||e.message==='cancelado') break; console.error(e); PDFP.fallos.push('«'+nombre+'» no se ha podido leer: '+(e.message||e)+'.'); pdfAvisos(); }
     }
@@ -1934,7 +1934,7 @@ async function pdfLeerCola(){
 function pdfAnadir(z){
   const usados=new Set(PDFP.piezas.flatMap(x=>x.pistas.map(p=>p.ch))), sola=z.r.pistas.length===1;
   z.modo='junto';
-  z.pistas=z.r.pistas.map(p=>{ const txt=p.etiqueta||(sola||p.doble?z.nombre:''), ins=PartituraPDF.instrumento(txt)||{prog:0};
+  z.pistas=z.r.pistas.map(p=>{ const txt=p.etiqueta||(sola||p.doble?z.nombre:''), ins=p.perc?{bateria:true,prog:0}:(PartituraPDF.instrumento(txt)||{prog:0});
     let ch=9; if(!ins.bateria){ ch=0; while(ch<16&&(usados.has(ch)||ch===9)) ch++; if(ch>=16) ch=0; } usados.add(ch);
     return {nombre:p.nombre||z.nombre, usar:p.notas.length>0, ch, prog:ins.prog}; });
   PDFP.piezas.push(z);
