@@ -521,7 +521,7 @@ select, input[type=number]{ box-sizing:border-box; font:600 14px var(--mono); co
     </div>
   </section>
 
-  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 29-12-2026 20:30</p>
+  <p class="msg" style="text-align:center;font-size:11.5px;margin:4px 0 0">Versión 29-12-2026 21:40</p>
 </div>
 <script>
 function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -1912,7 +1912,7 @@ async function pdfLeerCola(){
   $('pdfCancelar').hidden=false; $('pdfProg').hidden=false; $('pdfBarra').style.width='0';
   try{ wake=await navigator.wakeLock.request('screen'); }catch(e){}
   try{
-    if(!window.PartituraPDF){ $('pdfMsg').textContent='Cargando el lector…'; await cargarScript('lib/partitura-pdf.js'); }
+    if(!window.PartituraPDF){ $('pdfMsg').textContent='Cargando el lector…'; await cargarScript('lib/partitura-pdf.js?v=202612292133'); }   // con versión: que el navegador no use un lector antiguo guardado
     while(PDFP.cola.length && !PDFP.cancela){
       const f=PDFP.cola.shift(), nombre=f.name.replace(/\.pdf$/i,''), n=PDFP.sig, t0=performance.now();
       const pre=()=>'PDF nº'+n+' «'+nombre+'»'+(PDFP.cola.length?' (y '+PDFP.cola.length+' más)':'')+' · ';
