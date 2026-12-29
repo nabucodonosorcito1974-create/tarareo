@@ -3588,6 +3588,14 @@ function notasPorPista(){
       const id=e.pista+':'+e.ch; if(!res.has(id)) res.set(id,[]); res.get(id).push({t:on.tick, f:e.tick, m:on.a+transporte(e.ch), v:on.b}); } }
   return res;
 }
+// armadura de una pista: la que trae el propio MIDI (en esa pista o en la general); si no trae, la detectada por las notas
+function autoTono(){
+  const id=$('ptPista')&&$('ptPista').value, m=E.midi; let k=null;
+  if(m&&id){ const [p,ch]=id.split(':').map(Number), arm=e=>e.tipo==='meta'&&e.meta===0x59&&e.datos.length>=1;
+    const e=m.eventos.find(e=>arm(e)&&e.pista===p)||m.eventos.find(e=>arm(e)&&e.pista===0);
+    if(e){ k=e.datos[0]>127?e.datos[0]-256:e.datos[0]; const st=typeof transporte==='function'?transporte(ch):0; let q=((st*7)%12+12)%12; if(q>6) q-=12; k+=q; if(k>7) k-=12; if(k<-7) k+=12; } }
+  return k!=null&&k>=-7&&k<=7 ? {fifths:k, menor:false, midi:true} : (PT.auto||{fifths:0,menor:false});
+}
 function nombrePista(id){ const [p,ch]=id.split(':').map(Number), c=E.canales&&E.canales[ch];
   const tn=(E.midi.eventos.find(e=>e.tipo==='meta'&&e.meta===3&&e.pista===p)||{}).datos, nom=tn?new TextDecoder('latin1').decode(tn).trim():'';
   return (nom||(c?c.instOrig:'Pista'))+' · canal '+(ch+1); }
@@ -3640,7 +3648,7 @@ function opcionesPartitura(){
   for(const id of mapa.keys()) sel.append(new Option(nombrePista(id), id));
   PT.mapa=mapa; PT.auto=detectarTono(mapa); const melo=pistaMelodia(mapa);
   sel.value= mapa.has(prev) ? prev : (melo||''); 
-  const t=$('ptTono'); t.textContent=''; t.append(new Option('Auto: '+NOM_TONO[PT.auto.fifths][PT.auto.menor?1:0],'auto'));
+  const t=$('ptTono'), AT=autoTono(); t.textContent=''; t.append(new Option((AT.midi?'Del MIDI: ':'Auto: ')+NOM_TONO[AT.fifths][AT.menor?1:0],'auto'));
   for(let k=-7;k<=7;k++) t.append(new Option(NOM_TONO[k][0]+' / '+NOM_TONO[k][1], k)); t.value=PT.tono;
 }
 // acordes y dos voces: lo que empieza a la vez y acaba a la vez es un acorde; lo que se mueve por debajo
@@ -3682,7 +3690,7 @@ async function pintarPartitura(){
   try{ await cargarVexflow(); }catch(e){ cont.innerHTML='<p class="msg">No he podido cargar el dibujo de partituras.</p>'; return; }
   if(!PT.mapa) opcionesPartitura();
   const id=$('ptPista').value, ns=PT.mapa.get(id); if(!ns||!ns.length){ cont.innerHTML='<p class="msg">Este MIDI no tiene notas que escribir (la batería no va en pentagrama).</p>'; return; }
-  const VF=Vex.Flow, m=E.midi, fifths= PT.tono==='auto' ? PT.auto.fifths : +PT.tono, llave=VF_TONO[fifths];
+  const VF=Vex.Flow, m=E.midi, AT=autoTono(), fifths= PT.tono==='auto' ? AT.fifths : +PT.tono, llave=VF_TONO[fifths];
   const ts=m.eventos.find(e=>e.tipo==='meta'&&e.meta===0x58), num=ts?ts.datos[0]:4, den=ts?Math.pow(2,ts.datos[1]):4, L=Math.round(num*16/den);
   // pentagramas: uno (con la clave elegida) o dos para piano (sol arriba, fa abajo, partido en el Do central)
   const piano=PT.clave==='piano', pautas= piano ? [{clave:'treble', ns:ns.filter(x=>x.m>=60)},{clave:'bass', ns:ns.filter(x=>x.m<60)}] : [{clave:PT.clave, ns}];
@@ -3750,7 +3758,7 @@ async function pintarPartitura(){
       Object.assign(b.style,{left:(x+4)+'px', top:(y0+6)+'px', width:w+'px', height:h+'px'}); b.onclick=ev=>{ ev.stopPropagation(); fn(b); }; cont.append(b); };
     zona(x0, 32*esc+4, 'Cambiar la clave', menuClave); zona(x0+34*esc, Math.max(14, ini-x0-34*esc-26*esc), 'Cambiar la tonalidad', menuTono); }
   const voz2=pautas.some(pa=>pa.v[1]);
-  $('ptInfo').textContent=NOM_TONO[fifths][PT.tono==='auto'&&PT.auto.menor?1:0]+(PT.tono==='auto'?' (detectada)':'')+' · '+(piano?'piano (sol + fa)':'clave de '+CLAVES[PT.clave].toLowerCase())+(voz2?' · dos voces':'')+' · '+num+'/'+den+' · '+nComp+' compases';
+  $('ptInfo').textContent=NOM_TONO[fifths][PT.tono==='auto'&&AT.menor?1:0]+(PT.tono==='auto'?(AT.midi?' (armadura del MIDI)':' (detectada)'):'')+' · '+(piano?'piano (sol + fa)':'clave de '+CLAVES[PT.clave].toLowerCase())+(voz2?' · dos voces':'')+' · '+num+'/'+den+' · '+nComp+' compases';
 }
 // menús que salen al tocar la clave o la armadura
 function abrirMenu(ancla, opciones, actual, elegir){
@@ -3759,10 +3767,10 @@ function abrirMenu(ancla, opciones, actual, elegir){
   mn.style.left=Math.max(4, r.left-caja.left)+'px'; mn.style.top=(r.bottom-caja.top+4)+'px'; mn.hidden=false; mn.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
 }
 function menuClave(b){ abrirMenu(b, Object.entries(CLAVES).map(([v,t])=>[v, v==='piano'?'Doble pentagrama (piano)':'Clave de '+t.toLowerCase()]), PT.clave, v=>{ PT.clave=v; $('ptClave').value=v; pintarPartitura(); }); }
-function menuTono(b){ const op=[['auto','Detectada: '+NOM_TONO[PT.auto.fifths][PT.auto.menor?1:0]]]; for(let k=-7;k<=7;k++) op.push([k, NOM_TONO[k][0]+' / '+NOM_TONO[k][1]]);
+function menuTono(b){ const AT=autoTono(), op=[['auto',(AT.midi?'Del MIDI: ':'Detectada: ')+NOM_TONO[AT.fifths][AT.menor?1:0]]]; for(let k=-7;k<=7;k++) op.push([k, NOM_TONO[k][0]+' / '+NOM_TONO[k][1]]);
   abrirMenu(b, op, PT.tono, v=>{ PT.tono=v; $('ptTono').value=v; pintarPartitura(); }); }
 document.addEventListener('click',e=>{ if(!$('ptMenu').hidden && !$('ptMenu').contains(e.target)) $('ptMenu').hidden=true; });
-$('ptPista').onchange=()=>pintarPartitura();
+$('ptPista').onchange=()=>{ const AT=autoTono(), o=$('ptTono').options[0]; if(o) o.text=(AT.midi?'Del MIDI: ':'Auto: ')+NOM_TONO[AT.fifths][AT.menor?1:0]; pintarPartitura(); };
 $('ptClave').onchange=()=>{ PT.clave=$('ptClave').value; pintarPartitura(); };
 $('ptTono').onchange=()=>{ PT.tono=$('ptTono').value; pintarPartitura(); };
 $('plPartitura').addEventListener('toggle',()=>{ if($('plPartitura').open) pintarPartitura(); });
