@@ -51,6 +51,7 @@ const TIENDAS=[
 {k:"misako",n:"Misako",marca:"Misako",u:"https://www.misako.com/es/search?q=%s"},
 {k:"adolfo",n:"Adolfo Domínguez",marca:"Adolfo Domínguez",u:"https://www.adolfodominguez.com/es-es/search?q=%s"},
 {k:"mimique",n:"Mimique",marca:"Mimique",bolsos:1,cat:1,u:"https://www.mimique.es/"},
+{k:"monpiel",n:"Monpiel",marca:"Monpiel",bolsos:1,cat:1,u:"https://monpiel.com/collections/bolsos"},
 {k:"parfois2",n:"Parfois",marca:"Parfois",cat:1,u:"https://www.parfois.com/es/es/bolsos/"}
 ];
 return{pagina,extraer,TIENDAS};
