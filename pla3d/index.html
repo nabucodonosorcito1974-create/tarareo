@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>El Pla de Santa Maria en 3D</title>
+<meta name="claude:search" content="Maqueta 3D navegable de El Pla de Santa Maria (Alt Camp, Tarragona), hecha con Catastro, LiDAR del ICGC, relieve del IGN y OpenStreetMap. Se puede sobrevolar, pasear a pie, cambiar la hora del día, ver los nombres de las calles y colorear los edificios por antigüedad o altura. Mapa 3D, gemelo digital, visor urbano.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#b9cfe0;color:#fff;color-scheme:dark;font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+#v{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+h1{position:fixed;left:14px;top:10px;margin:0;font-size:22px;font-weight:650;line-height:1.1;text-shadow:0 1px 6px #0009;pointer-events:none}
+.b{background:#1d2420e0;border-radius:10px}
+#bar{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;padding:4px 8px;width:max-content;max-width:calc(100% - 12px)}
+button,select{font:inherit;color:#fff;background:#ffffff1c;border:0;border-radius:7px;min-height:36px;padding:0 11px;cursor:pointer}
+select{max-width:150px}option{background:#1d2420}
+button[aria-pressed=true]{background:#e2703a;color:#1a0d05;font-weight:600}
+:focus-visible{outline:2px solid #ffc9a8;outline-offset:1px}
+label{display:flex;align-items:center;gap:7px}#hr{width:130px;accent-color:#e2703a}#ht{width:44px;font-variant-numeric:tabular-nums}
+#inf{position:fixed;right:12px;top:12px;padding:9px 12px;max-width:250px}#inf b{display:block}
+#leg{position:fixed;left:14px;top:42px;padding:6px 10px;font-size:13px}#leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px 0 0;vertical-align:-1px}#leg span{display:block}
+#src{position:fixed;left:0;right:0;bottom:3px;text-align:center;font-size:11px;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none;line-height:1.25;padding:0 6px}#src a{color:inherit;pointer-events:auto}
+#lab{position:fixed;inset:0;pointer-events:none;overflow:hidden}#lab span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;will-change:transform}#lab .p{font-weight:650;color:#ffd9b8}
+#joy{position:fixed;left:18px;bottom:128px;width:110px;height:110px;border-radius:50%;background:#1d242080;touch-action:none}#joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#ffffffb0}
+#ld{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#3b4a3d;font-size:17px}#ld div{height:5px;width:240px;background:#fff3;border-radius:3px;margin-top:10px}#ld div i{display:block;height:100%;width:0;background:#e2703a;border-radius:3px}
+[hidden]{display:none!important}
+@media(max-width:600px){#hr{width:90px}select{max-width:112px}button{padding:0 9px}#src{font-size:9.5px;line-height:1.2;white-space:normal}#bar{bottom:32px}#joy{bottom:136px}}
+</style></head><body>
+<canvas id="v" tabindex="0" aria-label="Vista 3D del pueblo"></canvas><div id="lab"></div>
+<h1>El Pla de Santa Maria</h1>
+<div id="leg" class="b" hidden></div><div id="inf" class="b" hidden></div>
+<div id="joy" hidden><i></i></div>
+<div id="bar" class="b">
+<button id="fly" aria-pressed="true">Volar</button><button id="walk" aria-pressed="false">Pasear</button>
+<label title="Hora del día"><input id="hr" type="range" min="0" max="23.75" step=".25" value="17.5" aria-label="Hora del día"><span id="ht">17:30</span></label>
+<button id="cal" aria-pressed="true">Calles</button>
+<select id="col" aria-label="Color de los edificios"><option value="0">Color real</option><option value="1">Antigüedad</option><option value="2">Plantas</option></select>
+<select id="go" aria-label="Ir a un lugar"><option value="">Ir a…</option></select>
+</div>
+<div id="src">Dirección General del Catastro · LiDAR y ortofoto © ICGC (CC BY 4.0) · Relieve © IGN (CC BY 4.0) · Calles © colaboradores de OpenStreetMap (ODbL) · Fotos de fachadas: <a href="https://commons.wikimedia.org/wiki/Category:El_Pla_de_Santa_Maria">Enfo, Wikimedia Commons</a> (CC BY-SA 3.0, rectificadas)</div>
+<div id="ld"><span id="lt">Cargando el pueblo…</span><div><i id="lb"></i></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>

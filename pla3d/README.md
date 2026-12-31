@@ -1,0 +1,14 @@
+# El Pla de Santa Maria en 3D
+
+Maqueta 3D navegable del pueblo.
+
+Fuentes de datos:
+- Edificios: Dirección General del Catastro.
+- LiDAR y ortofoto: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.
+- Relieve: © Instituto Geográfico Nacional, CC BY 4.0.
+- Calles y lugares: © colaboradores de OpenStreetMap, ODbL.
+
+Fachadas (`f_*.webp`) y piedra de `mat_c.jpg` y `mat_n.jpg`: fotografías de Enfo en Wikimedia Commons, CC BY-SA 3.0
+(https://creativecommons.org/licenses/by-sa/3.0/), recortadas, enderezadas y con la luz corregida.
+Estas imágenes derivadas se comparten con la misma licencia. Fotos originales:
+https://commons.wikimedia.org/wiki/Category:El_Pla_de_Santa_Maria
