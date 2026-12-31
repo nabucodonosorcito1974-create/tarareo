@@ -1,0 +1,5 @@
+<meta charset="utf-8"><pre id="o">…</pre><script>
+const U="https://www.parfois.com/es/es/bolsos/",E=encodeURIComponent(U),o=[];
+const M={plano:["https://r.jina.ai/"+U],html:["https://r.jina.ai/"+U,{headers:{"X-Return-Format":"html"}}],acepta:["https://r.jina.ai/"+U,{headers:{Accept:"application/json"}}],post:["https://r.jina.ai/",{method:"POST",body:new URLSearchParams({url:U,respondWith:"html"})}],allorigins:["https://api.allorigins.win/raw?url="+E],codetabs:["https://api.codetabs.com/v1/proxy/?quest="+E],corsproxy:["https://corsproxy.io/?url="+E],corslol:["https://api.cors.lol/?url="+E],microlink:["https://api.microlink.io/?url="+E]};
+Promise.all(Object.entries(M).map(async([k,a])=>{const t=Date.now();let s;try{const r=await fetch(...a,);const h=await r.text();s=k+" "+r.status+" "+h.length+" €="+(h.match(/€/g)||[]).length+" "+(Date.now()-t)+"ms "+(r.ok?"":h.slice(0,150))}catch(e){s=k+" ERR "+e.message+" "+(Date.now()-t)+"ms"}o.push(s);document.getElementById("o").textContent=o.join("\n")})).then(()=>{o.push("FIN");document.getElementById("o").textContent=o.join("\n")})
+</script>
