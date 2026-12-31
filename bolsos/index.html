@@ -80,7 +80,7 @@ footer a{color:var(--ink);display:inline-block;padding:10px 12px 10px 0}
 <div>Abrir esta búsqueda en: <span id="out"></span></div>
 Selección inicial con precios vistos el 31/12/2026; confirma siempre el precio en la tienda. Solo se muestran bolsos con foto.
 </footer>
-<script src="vivo.js"></script>
+<script src="vivo.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -4870,7 +4870,7 @@ async function search(n,own){
   done++;if(!signal.aborted)tell();
  }}));
  if(ctl!==my)return;
- if(!signal.aborted&&waiting.length){status="cargando las fotos";draw();pump();await Promise.race([quieto(),new Promise(r=>setTimeout(r,60000))]);if(ctl!==my)return}
+ if(!signal.aborted&&(waiting.length||busy)){status="cargando las fotos";draw();pump();await Promise.race([quieto(),new Promise(r=>setTimeout(r,60000))]);if(ctl!==my)return}
  fresh=[...pool.values()].filter(b=>b.n>desde&&conFoto(b)&&!b.img).length;
  ctl=null;$("go").textContent="Buscar";
  if(!own&&(!signal.aborted||fresh)){lastQ=qid(f);round=n+1}

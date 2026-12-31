@@ -1,4 +1,4 @@
-<meta charset="utf-8"><pre id="o">…</pre><script src="vivo.js"></script><script>
+<meta charset="utf-8"><pre id="o">…</pre><script src="vivo.js?v=2"></script><script>
 const T=Object.fromEntries(Vivo.TIENDAS.map(t=>[t.k,t.u.replace("%s","")]));
 const p=new URLSearchParams(location.search),ks=(p.get("t")||Object.keys(T).join()).split(","),q=encodeURIComponent(p.get("q")||"bolso rojo"),o=[];
 Promise.all(ks.map(async(k,i)=>{await new Promise(r=>setTimeout(r,i*3200));const t=Date.now();let s;try{const u=T[k]?T[k]+q:k,h=await Vivo.pagina(u);const L=Vivo.extraer(h,u);
