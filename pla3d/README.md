@@ -8,6 +8,8 @@ Fuentes de datos:
 - Relieve: © Instituto Geográfico Nacional, CC BY 4.0.
 - Calles y lugares: © colaboradores de OpenStreetMap, ODbL.
 
+Las casas `h_*.webp` están dibujadas a mano, con las fotos del Catastro solo como referencia visual.
+
 Fachadas (`f_*.webp`) y piedra de `mat_c.jpg` y `mat_n.jpg`: fotografías de Enfo en Wikimedia Commons, CC BY-SA 3.0
 (https://creativecommons.org/licenses/by-sa/3.0/), recortadas, enderezadas y con la luz corregida.
 Estas imágenes derivadas se comparten con la misma licencia. Fotos originales:
