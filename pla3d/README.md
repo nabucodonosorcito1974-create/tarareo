@@ -14,3 +14,5 @@ Fachadas (`f_*.webp`) y piedra de `mat_c.jpg` y `mat_n.jpg`: fotografías de Enf
 (https://creativecommons.org/licenses/by-sa/3.0/), recortadas, enderezadas y con la luz corregida.
 Estas imágenes derivadas se comparten con la misma licencia. Fotos originales:
 https://commons.wikimedia.org/wiki/Category:El_Pla_de_Santa_Maria
+
+Texturas de suelo, revoco y mampostería (`gnd.jpg` y parte de `mat_c.jpg` y `mat_n.jpg`): fotografías CC0 de Wikimedia Commons. Oclusión ambiental: n8ao (CC0).
