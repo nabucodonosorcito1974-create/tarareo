@@ -6,7 +6,7 @@ const num=t=>{t=t.replace(/[^\d.,]/g,"");if(/[.,]\d{1,2}$/.test(t))t=t.replace(/
 const abs=(u,b)=>{try{const x=new URL(u,b);return/^https?:$/.test(x.protocol)?x.href.replace(/^http:/,"https:"):""}catch{return""}};
 async function pagina(u,signal){
  for(let i=0;;i++){
-  const r=await fetch("https://r.jina.ai/"+u,{signal,headers:{"X-Return-Format":"html","X-Timeout":"25"}});
+  const r=await fetch("https://r.jina.ai/"+u,{signal,headers:{"X-Return-Format":"html"}});
   if(r.status===429&&i<2){await new Promise(z=>setTimeout(z,6000*(i+1)));if(signal?.aborted)throw new Error("parado");continue}
   if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
   return r.text();
@@ -41,5 +41,37 @@ function extraer(html,base){
  }
  return[...out.values()];
 }
-return{pagina,extraer};
+const TIENDAS=[
+{k:"parfois",n:"Parfois",marca:"Parfois",u:"https://www.parfois.com/es/es/search?q=%s"},
+{k:"bimba",n:"Bimba y Lola",marca:"Bimba y Lola",u:"https://www.bimbaylola.com/es_es/search?q=%s"},
+{k:"desigual",n:"Desigual",marca:"Desigual",u:"https://www.desigual.com/es_ES/search?q=%s"},
+{k:"pdh",n:"Pedro del Hierro",marca:"Pedro del Hierro",u:"https://pedrodelhierro.com/es/es/search?q=%s"},
+{k:"cortefiel",n:"Cortefiel",marca:"Cortefiel",u:"https://cortefiel.com/es/es/search?q=%s"},
+{k:"tous",n:"Tous",marca:"Tous",u:"https://www.tous.com/es-es/search?q=%s"},
+{k:"zalando",n:"Zalando",u:"https://www.zalando.es/bolsos-mujer/?q=%s"},
+{k:"misako",n:"Misako",marca:"Misako",u:"https://www.misako.com/es/search?q=%s"},
+{k:"amazon",n:"Amazon",u:"https://www.amazon.es/s?k=%s"},
+{k:"ebay",n:"eBay",u:"https://www.ebay.es/sch/i.html?LH_ItemCondition=1000&_nkw=%s"},
+{k:"abbacino",n:"Abbacino",marca:"Abbacino",u:"https://www.abbacino.es/search?type=product&q=%s"},
+{k:"lonbali",n:"Lonbali",marca:"Lonbali",u:"https://lonbali.com/search?type=product&q=%s"},
+{k:"hispanitas",n:"Hispanitas",marca:"Hispanitas",u:"https://www.hispanitas.com/es/search?q=%s"},
+{k:"pikolinos",n:"Pikolinos",marca:"Pikolinos",u:"https://www.pikolinos.com/es/search?q=%s"},
+{k:"kipling",n:"Kipling",marca:"Kipling",u:"https://www.kipling.com/es-es/search?q=%s"},
+{k:"casademunt",n:"Lola Casademunt",marca:"Lola Casademunt",u:"https://www.lolacasademunt.com/es/search?q=%s"},
+{k:"adolfo",n:"Adolfo Domínguez",marca:"Adolfo Domínguez",u:"https://www.adolfodominguez.com/es-es/search?q=%s"},
+{k:"mdutti",n:"Massimo Dutti",marca:"Massimo Dutti",u:"https://www.massimodutti.com/es/search?q=%s"},
+{k:"mango",n:"Mango",marca:"Mango",u:"https://shop.mango.com/es/es/search/mujer?q=%s"},
+{k:"asos",n:"ASOS",u:"https://www.asos.com/es/search/?q=%s"},
+{k:"hm",n:"H&M",u:"https://www2.hm.com/es_es/search-results.html?q=%s"},
+{k:"sfera",n:"Sfera",u:"https://www.sfera.com/es/search/?s=%s"},
+{k:"eci",n:"El Corte Inglés",u:"https://www.elcorteingles.es/search-nwx/1/?s=%s"},
+{k:"spartoo",n:"Spartoo",u:"https://www.spartoo.es/buscar.php?search=%s"},
+{k:"sarenza",n:"Sarenza",u:"https://www.sarenza.es/search?q=%s"},
+{k:"inside",n:"INSIDE",marca:"INSIDE",u:"https://inside-shops.com/es/buscar?s=%s"},
+{k:"kelkoo",n:"Kelkoo",u:"https://www.kelkoo.es/buscar?consulta=%s"},
+{k:"idealo",n:"idealo",u:"https://www.idealo.es/resultados.html?q=%s"},
+{k:"nuba",n:"Nuba Bolsos",u:"https://www.nubabolsos.com/es/buscar?controller=search&s=%s"},
+{k:"zacaris",n:"Zacaris",u:"https://www.zacaris.com/buscar?search_query=%s"}
+];
+return{pagina,extraer,TIENDAS};
 })();
