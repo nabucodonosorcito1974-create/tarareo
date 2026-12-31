@@ -1,4 +1,4 @@
-<meta charset="utf-8"><pre id="o">…</pre><script src="vivo.js?v=3"></script><script>
+<meta charset="utf-8"><pre id="o">…</pre><script src="vivo.js?v=4"></script><script>
 const T=Object.fromEntries(Vivo.TIENDAS.map(t=>[t.k,t.u.replace("%s","")]));
 const dbg=h=>{const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style,noscript,header,footer,nav").forEach(x=>x.remove());const w=d.createTreeWalker(d.body,4);let n,c=0,r="";while(n=w.nextNode())if(/\d\s*€|€\s*\d/.test(n.data)||/^\s*€\s*$/.test(n.data)){c++;if(c===6){let e=n.parentElement,k=0;r=JSON.stringify(n.data.trim().slice(0,20));while(e&&k++<12&&e!==d.body){r+=" < "+e.tagName+"."+(e.className?.toString().slice(0,18)||"")+"(a"+e.querySelectorAll("a[href]").length+",i"+e.querySelectorAll("img").length+",t"+e.textContent.length+")";const i=e.querySelector("img");if(i){r+=" IMG "+i.outerHTML.slice(0,160);break}}}}return"€"+c+" "+r+" "};
 const p=new URLSearchParams(location.search),ks=(p.get("t")||Object.keys(T).join()).split(","),q=encodeURIComponent(p.get("q")||"bolso rojo"),o=[];

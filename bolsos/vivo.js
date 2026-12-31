@@ -34,7 +34,7 @@ function extraer(html,base){
   if((c.textContent.match(PRE)||[]).length>5||links.size>30)continue;
   const f=fotoDe(c,base);if(!f)continue;
   const P=[...new Set((c.textContent.match(PRE)||[]).map(num))].filter(x=>x>4&&x<3000);if(!P.length)continue;
-  const ts=[a.getAttribute("title"),a.getAttribute("aria-label"),c.querySelector("h2,h3,h4,h5,[class*=name i],[class*=title i]")?.textContent,a.textContent,f[1]].map(x=>(x||"").replace(PRE,"").replace(/\s+/g," ").trim()).filter(x=>x.length>5&&x.length<140&&!/^(ver|añadir|comprar|favorit|wishlist|image)/i.test(x));
+  const ts=[a.getAttribute("title"),a.getAttribute("aria-label"),c.querySelector("h2,h3,h4,h5,[class*=name i],[class*=title i]")?.textContent,a.textContent,f[1]].map(x=>(x||"").replace(PRE,"").replace(/-?\d+\s?%/g,"").replace(/^(oferta|nuevo|rebajas)\s*(?=[A-ZÁÉ])/i,"").replace(/\s+/g," ").trim()).filter(x=>x.length>5&&x.length<140&&!/^(ver|añadir|comprar|favorit|wishlist|image)/i.test(x));
   if(!ts.length)continue;
   const p=P.slice(0,2);if([...out.values()].some(x=>x.foto===f[0]))continue;
   out.set(limpia(h),{titulo:ts[0],alt:f[1],precio:Math.min(...p),antes:p.length>1?Math.max(...p):0,url:limpia(h),foto:f[0]});
@@ -43,35 +43,15 @@ function extraer(html,base){
 }
 const TIENDAS=[
 {k:"parfois",n:"Parfois",marca:"Parfois",u:"https://www.parfois.com/es/es/search?q=%s"},
-{k:"bimba",n:"Bimba y Lola",marca:"Bimba y Lola",u:"https://www.bimbaylola.com/es_es/search?q=%s"},
+{k:"spartoo",n:"Spartoo",bolsos:1,cat:1,u:"https://www.spartoo.es/bolsos-mujer.php"},
+{k:"bimba",n:"Bimba y Lola",marca:"Bimba y Lola",bolsos:1,cat:1,u:"https://www.bimbaylola.com/es_es/bolsos"},
 {k:"desigual",n:"Desigual",marca:"Desigual",u:"https://www.desigual.com/es_ES/search?q=%s"},
-{k:"pdh",n:"Pedro del Hierro",marca:"Pedro del Hierro",u:"https://pedrodelhierro.com/es/es/search?q=%s"},
-{k:"cortefiel",n:"Cortefiel",marca:"Cortefiel",u:"https://cortefiel.com/es/es/search?q=%s"},
-{k:"tous",n:"Tous",marca:"Tous",u:"https://www.tous.com/es-es/search?q=%s"},
-{k:"zalando",n:"Zalando",u:"https://www.zalando.es/bolsos-mujer/?q=%s"},
-{k:"misako",n:"Misako",marca:"Misako",u:"https://www.misako.com/es/search?q=%s"},
-{k:"amazon",n:"Amazon",u:"https://www.amazon.es/s?k=%s"},
-{k:"ebay",n:"eBay",u:"https://www.ebay.es/sch/i.html?LH_ItemCondition=1000&_nkw=%s"},
 {k:"abbacino",n:"Abbacino",marca:"Abbacino",u:"https://www.abbacino.es/search?type=product&q=%s"},
-{k:"lonbali",n:"Lonbali",marca:"Lonbali",u:"https://lonbali.com/search?type=product&q=%s"},
-{k:"hispanitas",n:"Hispanitas",marca:"Hispanitas",u:"https://www.hispanitas.com/es/search?q=%s"},
-{k:"pikolinos",n:"Pikolinos",marca:"Pikolinos",u:"https://www.pikolinos.com/es/search?q=%s"},
-{k:"kipling",n:"Kipling",marca:"Kipling",u:"https://www.kipling.com/es-es/search?q=%s"},
-{k:"casademunt",n:"Lola Casademunt",marca:"Lola Casademunt",u:"https://www.lolacasademunt.com/es/search?q=%s"},
-{k:"adolfo",n:"Adolfo Domínguez",marca:"Adolfo Domínguez",u:"https://www.adolfodominguez.com/es-es/search?q=%s"},
-{k:"mdutti",n:"Massimo Dutti",marca:"Massimo Dutti",u:"https://www.massimodutti.com/es/search?q=%s"},
-{k:"mango",n:"Mango",marca:"Mango",u:"https://shop.mango.com/es/es/search/mujer?q=%s"},
 {k:"asos",n:"ASOS",u:"https://www.asos.com/es/search/?q=%s"},
-{k:"hm",n:"H&M",u:"https://www2.hm.com/es_es/search-results.html?q=%s"},
-{k:"sfera",n:"Sfera",u:"https://www.sfera.com/es/search/?s=%s"},
-{k:"eci",n:"El Corte Inglés",u:"https://www.elcorteingles.es/search-nwx/1/?s=%s"},
-{k:"spartoo",n:"Spartoo",u:"https://www.spartoo.es/buscar.php?search=%s"},
-{k:"sarenza",n:"Sarenza",u:"https://www.sarenza.es/search?q=%s"},
-{k:"inside",n:"INSIDE",marca:"INSIDE",u:"https://inside-shops.com/es/buscar?s=%s"},
-{k:"kelkoo",n:"Kelkoo",u:"https://www.kelkoo.es/buscar?consulta=%s"},
-{k:"idealo",n:"idealo",u:"https://www.idealo.es/resultados.html?q=%s"},
-{k:"nuba",n:"Nuba Bolsos",u:"https://www.nubabolsos.com/es/buscar?controller=search&s=%s"},
-{k:"zacaris",n:"Zacaris",u:"https://www.zacaris.com/buscar?search_query=%s"}
+{k:"misako",n:"Misako",marca:"Misako",u:"https://www.misako.com/es/search?q=%s"},
+{k:"adolfo",n:"Adolfo Domínguez",marca:"Adolfo Domínguez",u:"https://www.adolfodominguez.com/es-es/search?q=%s"},
+{k:"mimique",n:"Mimique",marca:"Mimique",bolsos:1,cat:1,u:"https://www.mimique.es/"},
+{k:"parfois2",n:"Parfois",marca:"Parfois",cat:1,u:"https://www.parfois.com/es/es/bolsos/"}
 ];
 return{pagina,extraer,TIENDAS};
 })();

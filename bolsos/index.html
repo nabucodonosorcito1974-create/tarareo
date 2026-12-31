@@ -80,7 +80,7 @@ footer a{color:var(--ink);display:inline-block;padding:10px 12px 10px 0}
 <div>Abrir esta búsqueda en: <span id="out"></span></div>
 Selección inicial con precios vistos el 31/12/2026; confirma siempre el precio en la tienda. Solo se muestran bolsos con foto.
 </footer>
-<script src="vivo.js?v=3"></script>
+<script src="vivo.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -4838,7 +4838,7 @@ function tomar(L,f){
   const old=pool.get(k);if(old&&conFoto(old)&&old.img){old.q=qid(f);continue}
   const de=R=>(R.find(([,r])=>r.test(txt))||[""])[0];
   const marca=x.tienda.marca||[...MARCAS].find(m=>txt.includes(plain(m)))||"";
-  const b={marca,titulo:x.titulo.replace(/<[^>]*>/g,"").slice(0,110),tipo:de(TIPO),color:de(CLR),precio:x.precio,antes:x.antes,tienda:x.tienda.n,url:x.url,foto:x.foto,n:serial++,q:qid(f)};
+  const b={marca,titulo:x.titulo.replace(/<[^>]*>/g,"").slice(0,110),tipo:de(TIPO),color:de(CLR),precio:x.precio,antes:x.antes,tienda:x.tienda.n,url:x.url,foto:x.foto,n:serial++,q:x.tienda.cat?"":qid(f)};
   if(!old)n++;pool.set(k,b);cards.delete(k);pedir(b);
  }
  pump();return n;
@@ -4871,7 +4871,7 @@ async function search(n,own){
  }}));
  if(ctl!==my)return;
  if(!signal.aborted&&(waiting.length||busy)){status="cargando las fotos";draw();pump();await Promise.race([quieto(),new Promise(r=>setTimeout(r,60000))]);if(ctl!==my)return}
- fresh=[...pool.values()].filter(b=>b.n>desde&&conFoto(b)&&!b.img).length;
+ fresh=view().filter(b=>b.n>desde&&!b.img).length;
  ctl=null;$("go").textContent="Buscar";
  if(!own&&(!signal.aborted||fresh)){lastQ=qid(f);round=n+1}
  status=signal.aborted?"búsqueda parada":fresh?(fresh===1?"1 nuevo con foto":fresh+" nuevos con foto"):okc?"nada nuevo con foto en estas tiendas":"";
