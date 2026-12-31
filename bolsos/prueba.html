@@ -1,7 +1,7 @@
-<meta charset="utf-8"><pre id="o">…</pre><script src="vivo.js?v=2"></script><script>
+<meta charset="utf-8"><pre id="o">…</pre><script src="vivo.js?v=3"></script><script>
 const T=Object.fromEntries(Vivo.TIENDAS.map(t=>[t.k,t.u.replace("%s","")]));
 const p=new URLSearchParams(location.search),ks=(p.get("t")||Object.keys(T).join()).split(","),q=encodeURIComponent(p.get("q")||"bolso rojo"),o=[];
-Promise.all(ks.map(async(k,i)=>{await new Promise(r=>setTimeout(r,i*3200));const t=Date.now();let s;try{const u=T[k]?T[k]+q:k,h=await Vivo.pagina(u);const L=Vivo.extraer(h,u);
+Promise.all(ks.map(async(k,i)=>{await new Promise(r=>setTimeout(r,i*1500));const t=Date.now();let s;try{const u=T[k]?T[k]+q:k,h=await Vivo.pagina(u);const L=Vivo.extraer(h,u);
  const ok=await Promise.all(L.slice(0,6).map(b=>new Promise(r=>{const i=new Image();i.referrerPolicy="no-referrer";i.onload=()=>r(i.naturalWidth>=120);i.onerror=()=>r(false);i.src=b.foto;setTimeout(()=>r(false),9000)})));
  s=k+" "+h.length+" n="+L.length+" fotos="+ok.filter(Boolean).length+"/"+ok.length+" "+(Date.now()-t)+"ms "+L.slice(0,2).map(b=>b.titulo.slice(0,45)+"|"+b.precio+"|"+b.antes).join(" ; ")+(L.length?"":" ["+(h.match(/<title[^>]*>([^<]*)/)||[])[1]+"]")}catch(e){s=k+" ERR "+e.message}o.push(s);document.getElementById("o").textContent=o.join("\n")})).then(()=>{o.push("FIN");document.getElementById("o").textContent=o.join("\n")})
 </script>

@@ -6,7 +6,7 @@ const num=t=>{t=t.replace(/[^\d.,]/g,"");if(/[.,]\d{1,2}$/.test(t))t=t.replace(/
 const abs=(u,b)=>{try{const x=new URL(u,b);return/^https?:$/.test(x.protocol)?x.href.replace(/^http:/,"https:"):""}catch{return""}};
 async function pagina(u,signal){
  for(let i=0;;i++){
-  const r=await fetch("https://r.jina.ai/"+u,{signal,headers:{"X-Return-Format":"html"}});
+  const r=await fetch("https://r.jina.ai/"+(u.includes("?")?encodeURIComponent(u):u),{signal,headers:{"X-Return-Format":"html"}});
   if(r.status===429&&i<2){await new Promise(z=>setTimeout(z,6000*(i+1)));if(signal?.aborted)throw new Error("parado");continue}
   if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
   return r.text();
@@ -31,7 +31,7 @@ function extraer(html,base){
   let c=a,n=0;while(c&&c!==d.body&&n++<9&&!((c.textContent.match(PRE)||[]).length&&c.querySelector("img,source")))c=c.parentElement;
   if(!c||c===d.body||n>9||c.textContent.length>3000)continue;
   const links=new Set([...c.querySelectorAll("a[href]")].map(x=>limpia(abs(x.getAttribute("href"),base))).filter(x=>x&&x!==limpia(base)&&new URL(x).pathname.length>5));
-  const ims=c.querySelectorAll("img").length;if(links.size>8&&ims>links.size/2||links.size>14)continue;
+  if((c.textContent.match(PRE)||[]).length>5||links.size>30)continue;
   const f=fotoDe(c,base);if(!f)continue;
   const P=[...new Set((c.textContent.match(PRE)||[]).map(num))].filter(x=>x>4&&x<3000);if(!P.length)continue;
   const ts=[a.getAttribute("title"),a.getAttribute("aria-label"),c.querySelector("h2,h3,h4,h5,[class*=name i],[class*=title i]")?.textContent,a.textContent,f[1]].map(x=>(x||"").replace(PRE,"").replace(/\s+/g," ").trim()).filter(x=>x.length>5&&x.length<140&&!/^(ver|añadir|comprar|favorit|wishlist|image)/i.test(x));
