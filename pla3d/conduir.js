@@ -25,7 +25,7 @@ F.tick=(dt,f,t,fre)=>{for(const q of[...fug]){q.t+=dt;const g=q.d.g,sp=q.t<.5?0:
   // la velocitat es conserva en món: en girar queda un resta lateral que l'adherència va matant
   V.vx=s*u+c*w;V.vz=c*u-s*w;const X=V.x+V.vx*h,Zz=V.z+V.vz*h;let x=null;
   for(const k of cant(X,Zz,V.a,E)){const[a,b,ku,kv]=k;const ox=V.x+(a-X),oz=V.z+(b-Zz);if(solid(a,b)&&!solid(ox,oz)||wall(a,b,ox,oz)||Math.abs(a)>612||Math.abs(b)>612){x={k,p:null};break}const o=W.qui(a,b,V.p);if(o&&W.qui(ox,oz,V.p)!=o){x={k,p:o};break}}
-  if(x){const sp=Math.hypot(V.vx,V.vz),pt=new THREE.Vector3(x.k[0],V.y+.6,x.k[1]),d=new THREE.Vector3(V.vx,0,V.vz).normalize();if(V.xoc<=0&&sp>2.5){V.xoc=.35;so.xoc(Math.min(1,sp/18));A.xoc?.(sp);const D=DE();if(sp>5){D.cotxe(x.p?x.p:V.p,pt,x.p?sp*.13:sp*.085,d);if(x.p&&!V.moto)D.cotxe(V.p,pt,sp*.05,d.clone().negate());if(!x.p&&sp>11&&!V.moto)D.paret(pt,d,Math.min(.9,sp*.03),sp*.02);D.pols(pt.x,pt.y,pt.z,.5,3)}}
+  if(x){const sp=Math.hypot(V.vx,V.vz),pt=new THREE.Vector3(x.k[0],V.y+.6,x.k[1]),d=new THREE.Vector3(V.vx,0,V.vz).normalize();if(V.xoc<=0&&sp>2.5){V.xoc=.35;so.xoc(Math.min(1,sp/18));A.xoc?.(sp);const D=DE();if(sp>5){D.cotxe(x.p?x.p:V.p,pt,x.p?sp*.13:sp*.085,d);if(x.p&&!V.moto)D.cotxe(V.p,pt,sp*.05,d.clone().negate());if(!x.p&&sp>11&&!V.moto)D.paret(pt,d,Math.min(.9,sp*.03),sp*.02,sp*.16);D.pols(pt.x,pt.y,pt.z,.5,3)}}
    // rellisca si el cop és de costat; rebot si és de cara
    const fr=Math.abs(x.k[2])>E.L*.4?1:.4;u*=-.22*fr+(1-fr)*.8;V.vx=Math.sin(V.a)*u;V.vz=Math.cos(V.a)*u;const lx=Math.sin(V.a)*x.k[2]+Math.cos(V.a)*x.k[3],lz=Math.cos(V.a)*x.k[2]-Math.sin(V.a)*x.k[3],l=Math.hypot(lx,lz)||1,nx=V.x-lx/l*.05,nz=V.z-lz/l*.05;if(!solid(nx,nz)){V.x=nx;V.z=nz}V.a=ang(V.a+x.k[3]*Math.sign(x.k[2])*-.02)}
   else{V.x=X;V.z=Zz}V.u=u}
