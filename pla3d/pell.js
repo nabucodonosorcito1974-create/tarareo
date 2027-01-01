@@ -1,7 +1,7 @@
 // Pell fotogràfica per a tots els materials modelats a mà: textura i relleu en coordenades del món, brutícia, regalims i esquerdes.
 import * as THREE from 'three';
 export const pell=({U,GN})=>m=>{const o=m;if(o.transparent||o.metalness>.25||o.alphaTest||o.roughness<.3||o.emissiveMap)return m;o.userData.pY={value:new THREE.Vector3(-999,999,0)};
- o.onBeforeCompile=s=>{Object.assign(s.uniforms,{pA:U.pA,pB:U.pB,pC:U.pC,mC:U.mC,mN:U.mN,aoT:U.aoT,pY:o.userData.pY,pK:{value:o.roughness>.84?1:o.roughness>.64?.55:.3},pR:{value:o.roughness>.84?1:o.roughness>.64?.35:0}});
+ o.onBeforeCompile=s=>{Object.assign(s.uniforms,{pA:U.pA,pB:U.pB,pC:U.pC,iC:U.iC,iN:U.iN,iO:U.iO,mC:U.mC,mN:U.mN,aoT:U.aoT,pY:o.userData.pY,pK:{value:o.roughness>.84?1:o.roughness>.64?.55:.3},pR:{value:o.roughness>.84?1:o.roughness>.64?.35:0}});
  s.vertexShader='varying vec3 vWP,vWN;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;n=mat3(instanceMatrix)*n;\n#endif\nvWP=(modelMatrix*q).xyz;vWN=normalize(mat3(modelMatrix)*n);}');
  s.fragmentShader='varying vec3 vWP,vWN;uniform vec3 pY;uniform float pK,pR;vec2 pNb;vec3 pT,pBt;\n'+GN+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 n=normalize(vWN);bool hz=abs(n.y)>.75;pT=hz?vec3(1,0,0):normalize(vec3(n.z,0.,-n.x)+1e-5);pBt=hz?vec3(0,0,-1):vec3(0,1,0);vec2 P=vec2(dot(vWP,pT),dot(vWP,pBt));pNb=vec2(0.);vec3 bs=diffuseColor.rgb;if(pK>.5){float g0=dot(bs,vec3(.3,.59,.11));bs=mix(vec3(g0),bs,.84)*mix(1.,.88,smoothstep(.35,.9,g0));}vec3 c=pell(bs,P,pK,pNb);
