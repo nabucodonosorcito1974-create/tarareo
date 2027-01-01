@@ -126,7 +126,7 @@ const rnd=s=>{s=Math.sin(s*127.1+3.7)*43758.5453;return s-Math.floor(s)};
 const PLA=['#d9c39c','#e6dcc6','#cdb28a','#d9c4b2','#ecdfc0','#c7a676','#dfca9e','#cbb99e','#d6b096','#eee6d4','#d8c49c','#b99f7c','#e8d9b0','#c9b4a2'].map(c=>new THREE.Color(c));
 const STO=['#c9b48e','#c0a883','#d3c19d'].map(c=>new THREE.Color(c));
 const IND=['#d9d7d0','#c9cbc9','#e2dccf'].map(c=>new THREE.Color(c));
-const yr=[[1,1900,'#8c2f39','Fins al 1900'],[1901,1940,'#c8553d','1901–1940'],[1941,1965,'#e69a4c','1941–1965'],[1966,1985,'#f0d182','1966–1985'],[1986,2005,'#8fbf9f','1986–2005'],[2006,2100,'#3f8fa8','Des del 2006'],[0,0,'#9a9a9a','Sense dada']];
+const yr=[[1,1900,'#8c2f39','Fins al 1900'],[1901,1940,'#c8553d','1901–1940'],[1941,1965,'#e69a4c','1941–1965'],[1966,1985,'#f0d182','1966–1985'],[1986,2005,'#8fbf9f','1986–2005'],[2006,2100,'#3f8fa8','Des del 2006'],[0,0,'#9a9a9a','Sense dades']];
 const fl=[[1,'#f3e3b3','1 planta'],[2,'#eeb479','2 plantes'],[3,'#d97a58','3 plantes'],[4,'#a8485a','4 plantes'],[5,'#5f2a5c','5 o més']];
 const cY=b=>new THREE.Color(yr.find(r=>b.y>=r[0]&&b.y<=r[1])?.[2]??'#9a9a9a'),cF=b=>new THREE.Color(fl[Math.min(5,Math.max(1,b.f))-1][1]);
 const W={p:[],n:[],a:[],d:[],c:[],k:[],id:[],m:[]},Q={p:[],n:[],u:[],t:[],b:[],c:[],k:[],id:[],l:[]},X={p:[],n:[],c:[]},BA=[];
@@ -418,7 +418,7 @@ function setWalk(w,at){if(w==walking&&!at)return;walking=w;anim=null;U.sel.value
 const C=R.domElement;let drag=null,moved=0;
 C.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};moved=0;anim=null;if(walking)C.setPointerCapture(e.pointerId)});
 C.addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(walking){yaw+=dx*.0045;pitch=Math.max(-1.2,Math.min(1.3,pitch+dy*.0045))}drag.x=e.clientX;drag.y=e.clientY;dirty=true});
-addEventListener('pointerup',e=>{if(drag&&e.target==C&&moved<6&&!GA.on)pick(e);drag=null});addEventListener('pointercancel',()=>drag=null);
+addEventListener('pointerup',e=>{if(drag&&e.target==C&&moved<6&&(!GA.on||GA.lliure))pick(e);drag=null});addEventListener('pointercancel',()=>drag=null);
 C.addEventListener('wheel',()=>anim=null,{passive:true});
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr',ShiftLeft:'run'};
 addEventListener('keydown',e=>{if(!walking||/SELECT|INPUT/.test(e.target.tagName))return;if(KM[e.code]){keys[KM[e.code]]=1;dirty=true;e.preventDefault()}if(e.code=='Escape'&&!GA.on)setWalk(false)});addEventListener('keyup',e=>{delete keys[KM[e.code]]});addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
@@ -429,7 +429,7 @@ addEventListener('keydown',e=>{if(!walking||/SELECT|INPUT/.test(e.target.tagName
 const ray=new THREE.Raycaster(),USE=['Habitatge','Industrial','Agrari','Serveis','Església'];
 function pick(e){const r=C.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
   const h=ray.intersectObjects([walls,roofs,core])[0];let id=-1;if(h&&h.object!=core)id=(h.object==walls?W:Q).id[h.face.a];if(id==U.sel.value)id=-1;U.sel.value=id;const I=$('inf');I.hidden=id<0;
-  if(id>=0){const b=town.b[id];I.innerHTML=`<b>${b.n||USE[b.u]}</b>${b.y?(b.y==1900?'Cap al 1900 o abans':'Any '+b.y)+' segons el Cadastre':'Any sense dada'}<br>${b.f} ${b.f>1?'plantes':'planta'} · ${b.h.toLocaleString('ca')} m d’alçada`}dirty=true}
+  if(id>=0){const b=town.b[id];I.innerHTML=`<b>${b.n||USE[b.u]}</b>${b.y?(b.y==1900?'Cap al 1900 o abans':'Any '+b.y)+' segons el Cadastre':'Any sense dades'}<br>${b.f} ${b.f>1?'plantes':'planta'} · ${b.h.toLocaleString('ca')} m d’alçada`}dirty=true}
 
 // ---------- Rótulos
 const PN={srn:['Església de Sant Ramon de Penyafort',15],ass:["Església de l'Assumpció",13],marq:['Casa de la Marquesa',5],m31:['Casa del carrer Major, 31',7],mitg:['Casa Mitger',5],pn:['Portal Nord',11],pse:['Portal Sud',9],ros:['Portal del Roser',9],sing:['Casa Single',12],sap:['Casa Saperes',13]};
@@ -446,12 +446,12 @@ function labels(){const w=innerWidth,h=innerHeight,put=[],v=new THREE.Vector3(),
     l.s.style.visibility=ok?'':'hidden'}}
 
 // ---------- Interfaz
-$('fly').onclick=()=>setWalk(false);$('walk').onclick=()=>setWalk(true);$('hr').oninput=light;
+const passeja=()=>{GA=game();if(GA.on)GA.stop();GA.start(true)};$('fly').onclick=()=>{if(GA.on)GA.stop();setWalk(false)};$('walk').onclick=()=>{if(GA.on)return;setWalk(true);passeja()};$('hr').oninput=light;
 $('cal').onclick=()=>{showL=!showL;$('cal').ariaPressed=showL;dirty=true};
 $('col').onchange=()=>{const m=+$('col').value;U.mode.value=m;const g=$('leg');g.hidden=!m;g.innerHTML=(m==1?yr.map(r=>[r[2],r[3]]):fl.map(r=>[r[1],r[2]])).map(r=>`<span><i style="background:${r[0]}"></i>${r[1]}</span>`).join('');dirty=true};
 const GO=[['Tot el poble',-30,-20,1150,.5,.62],...town.lab.filter(l=>l[4]&&!/Repsol|Perruq|Bassa/.test(l[0])).sort((a,b)=>a[0].localeCompare(b[0])).map(l=>[l[0],l[1],-l[2],/Església/.test(l[0])?95:130,-.6,.5])];
 GO.forEach((g,i)=>$('go').add(new Option(g[0],i)));
-$('go').onchange=()=>{const g=GO[$('go').value];$('go').value='';if(!g)return;if(VW[g[0]]){stand(VW[g[0]]);return}if(walking&&g[3]<1000){setWalk(true,[g[1],g[2]]);yaw=Math.atan2(pos.x-g[1],pos.z-g[2]);pitch=.35}else{setWalk(false);fly(...g.slice(1))}};
+$('go').onchange=()=>{const g=GO[$('go').value];$('go').value='';if(!g)return;if(GA.on)GA.stop();if(VW[g[0]]){stand(VW[g[0]]);passeja();return}if(walking&&g[3]<1000){setWalk(true,[g[1],g[2]]);yaw=Math.atan2(pos.x-g[1],pos.z-g[2]);pitch=.35;passeja()}else{setWalk(false);fly(...g.slice(1))}};
 function size(){R.setSize(innerWidth,innerHeight,false);sized?.();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=true}addEventListener('resize',size);
 
 // ---------- Bucle: solo dibuja cuando algo cambia
@@ -481,7 +481,7 @@ const place=n=>{const v=VW[n];if(v)return free(v.x,v.z);const l=town.lab.find(l=
 WD=makeWorld({scene,town,ground,solid,mob,place});WD.onReady=()=>{shadowDirty=dirty=true;WD.near(ctl.target.x,ctl.target.z,true)};
 let GM=null;const game=()=>GM||=makeGame({scene,cam,ground,solid,pos,keys,joy,town,place,mob,world:WD,get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},hour:h=>{$('hr').value=h;light()},lamps:o=>{lampOff=o;light()},focus:()=>C.focus(),unstick:()=>{const[x,z]=street(pos.x,pos.z);[pos.x,pos.z]=free(x,z)},
   enter:(x,z)=>{if(!mob&&ql<1){ql=1;const r=Math.min(devicePixelRatio,1.25);R.setPixelRatio(r);comp?.setPixelRatio(r);if(ao){ao.configuration.halfRes=true;ao.configuration.aoSamples=14}}setWalk(true,[x,z]);cam.fov=mob?66:58;cam.updateProjectionMatrix();$('joy').hidden=!mob},leave:()=>{setWalk(true,[pos.x,pos.z])}});
-$('play').onclick=()=>{GA=game();GA.start()};window.PLA.q=()=>ql;window.PLA.world=WD;window.PLA.game=()=>{GA=game();return GA};
+$('play').onclick=()=>{GA=game();if(GA.on)GA.stop();GA.start()};window.PLA.q=()=>ql;window.PLA.world=WD;window.PLA.game=()=>{GA=game();return GA};window.PLA.passeja=passeja;
 $('ld').hidden=true;
 }
 load().then(start).catch(e=>{console.error(e);$('lt').textContent='No s’ha pogut obrir la vista 3D en aquest navegador. Prova de tornar a carregar la pàgina.'});
