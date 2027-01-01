@@ -30,3 +30,4 @@ Coches: Kayque Rotondo, CC0 (https://github.com/kayquer/rally-cars-low-poly-3d-m
 
 - Cotxes: models de Mint (mint.gg), CC0, adaptats (emblemes esborrats), i K. Rotondo (CC0).
 - Ortofoto local: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0, modificada.
+- Façanes (`fo*.webp`, `foto.json`): panoràmiques de 3D Carrers, © Institut Cartogràfic i Geològic de Catalunya (ICGC), https://visors.icgc.cat/catalunya-digital/carrers-3d/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.ca). Retallades, redreçades i amb el color corregit. L'ICGC en va confirmar per escrit la llicència i la publicació sense afany de lucre citant-ne l'origen.

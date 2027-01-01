@@ -1,4 +1,4 @@
-// Façanes amb les panoràmiques de l'ICGC (3D Carrers), redreçades sobre la paret del Cadastre. Només a la versió privada: si no hi ha foto.json, es veuen les modelades.
+// Façanes amb les panoràmiques de l'ICGC (3D Carrers), redreçades sobre la paret del Cadastre. © ICGC (CC BY 4.0), adaptades. Si no hi ha foto.json, es veuen les modelades.
 import * as THREE from 'three';
 export async function llegeix(){try{const r=await fetch('foto.json');if(!r.ok||!/json/.test(r.headers.get('content-type')||'json'))return null;return await r.json()}catch{return null}}
 // treu de cada paret amb foto les obertures, balcons, rètols i cables genèrics

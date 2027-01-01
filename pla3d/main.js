@@ -345,7 +345,7 @@ for(const[k,ax,ay,bx,by,z0,z1]of town.ph){const L=Math.hypot(bx-ax,by-ay),nx=(by
 equip({scene,town,ground,add,mob});
 // si la targeta gràfica es queda sense memòria, es torna a carregar sol amb menys fotos en alta
 const CTX=(()=>{try{return+sessionStorage.getItem('pla3d-ctx')||0}catch{return 0}})();R.domElement.addEventListener('webglcontextlost',()=>{if(CTX<2&&!/[?&]gi=/.test(location.search)){try{sessionStorage.setItem('pla3d-ctx',CTX+1)}catch{}setTimeout(()=>location.reload(),600)}});
-let FOT=null;if(town.foto){FOT=posaF({scene,town,F:town.foto,mob,ult,pocs:CTX||/[?&]gi=/.test(location.search)?1:0,ani:mob?4:16,fet:()=>{dirty=true}});$('src').insertAdjacentText('beforeend',' · Façanes: 3D Carrers © ICGC (CC BY-NC-ND 4.0), adaptades per a ús privat')}
+let FOT=null;if(town.foto){FOT=posaF({scene,town,F:town.foto,mob,ult,pocs:CTX||/[?&]gi=/.test(location.search)?1:0,ani:mob?4:16,fet:()=>{dirty=true}});$('src').insertAdjacentText('beforeend',' · Façanes: a partir de les panoràmiques de 3D Carrers © Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0), retallades i adaptades, sense afany de lucre')}
 if(!mob)new ResizeObserver(()=>{$('bar').style.bottom=$('src').offsetHeight+7+'px'}).observe($('src'));
 if(town.op)facanes({scene,town,U,GN,hook,MC,MN,AO,atlas:town.img.atlas,stu:stu2,rub:rub2,solid,ground,mob});
 // baranes, tanques i murs modelats a mà: qualsevol travesser llarg i prim a l'alçada del cos fa de barrera
