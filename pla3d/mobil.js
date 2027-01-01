@@ -27,4 +27,4 @@ export function mobil({scene,town}){
   if(r<30){o.updateMatrixWorld(true);W.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);cl(W.x,W.z).a.add(o);if(!m3.has(o))(lli.push(g))}}
  for(const g of new Set(lli))if(!usat.has(g))solta(g);
  for(const c of cel.values())for(const g of[c.a,c.b]){g.updateMatrixWorld(true);g.updateMatrixWorld=()=>{};g.matrixAutoUpdate=false}
- let lx=1e9,lz=0,lr=0;return{cel,tick(x,z,r){if(Math.hypot(x-lx,z-lz)<12&&Math.abs(r-lr)<25)return false;lx=x;lz=z;lr=r;for(const c of cel.values()){const d=Math.hypot(c.x-x,c.z-z)<r+Q*.7;c.a.visible=d;c.b.visible=!d}return true}}}
+ const fixos=new Set(scene.children.filter(o=>o.isGroup));let lx=1e9,lz=0,lr=0;return{cel,fixos,tick(x,z,r){if(Math.hypot(x-lx,z-lz)<12&&Math.abs(r-lr)<25)return false;lx=x;lz=z;lr=r;for(const c of cel.values()){const d=Math.hypot(c.x-x,c.z-z)<r+Q*.7;c.a.visible=d;c.b.visible=!d}return true}}}
