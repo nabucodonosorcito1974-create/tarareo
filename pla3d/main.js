@@ -27,6 +27,7 @@ import {futbol} from './futbol.js';
 import {maragall} from './maragall.js';
 import {forn} from './forn.js';
 import {terra} from './terra.js';
+import {llegeix as llegeixF,prepara as preparaF,posa as posaF} from './foto.js';
 import {coop} from './coop.js';
 import {cerralsa} from './cerralsa.js';
 import {reria3} from './reria3.js';
@@ -48,7 +49,7 @@ async function load(){
   const B=await Promise.all(F.map(get));
   const J=[JSON.parse(await B[0].text()),JSON.parse(await B[1].text())];
   J[0].img=Object.fromEntries(await Promise.all([['g_brick','g_brick'],['atlas','atlas'],...J[0].ph.map(p=>[p[0],'f_'+p[0]]),...J[0].fc.flatMap(f=>[[f[0],f[0]],...(f[9].some(e=>e[0]=='bay')?[[f[0]+'b',f[0]+'b'],[f[0]+'s',f[0]+'s']]:[])])].map(async p=>{const im=new Image();im.src=p[1]+'.webp';await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;t.needsUpdate=true;return[p[0],t]})));
-  J[1].road=JSON.parse(await B[12].text());
+  J[1].road=JSON.parse(await B[12].text());J[0].foto=await llegeixF();if(J[0].foto)preparaF(J[0],J[0].foto);
   const T=await Promise.all(B.slice(2,12).map(async b=>{const im=new Image();im.src=URL.createObjectURL(b);await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;t.needsUpdate=true;return t}));
   return[...J,...T];
 }
@@ -199,7 +200,7 @@ town.b.forEach((b,bi)=>{
       let door=-1,gar=-1,bal=0,win=0;if(house&&L>1.7&&!sp){if(st&&fr<.1){door=Math.floor(s*nc);if(b.u==0&&L>6&&s>.35)gar=(door+1)%nc}
         for(let c=0;c<Math.min(nc,20);c++){const q=rnd(bi*3.1+i+c*17.7);if(q<(st?.93:.62))win|=1<<c;if(b.u==0&&st&&nf>1&&q<.93&&q>.36&&fh>2.5&&cw>2.1)bal|=1<<c}}
       for(let c=0;c<nc&&c<20;c++)if(bal>>c&1)for(let k=1;k<nf;k++)if(k*fh+.6>fr){const t=(c+.5)*cw/L;if(onPh(xa+(xb-xa)*t,ya+(yb-ya)*t))continue;BA.push(xa+(xb-xa)*t,g+k*fh+.06,-(ya+(yb-ya)*t),Math.atan2(nx,nz))}
-      if(st&&b.u==0&&fr<.1&&e>4.5&&b.y<1990&&!onPh((xa+xb)/2,(ya+yb)/2)){const h=g+(nf>1?fh:3)-.12,cx=(xa+xb)/2+nx*.07,cy=(ya+yb)/2+nn*.07,a=Math.atan2(nx,nz);if(L>1.2&&!sp)CB.push(cx,h,-cy,a,L);if(rnd(bi+i*.7)>.5&&L>4)DP.push(xa+(xb-xa)*.06+nx*.08,g,-(ya+(yb-ya)*.06+nn*.08),e)}
+      if(!sp&&st&&b.u==0&&fr<.1&&e>4.5&&b.y<1990&&!onPh((xa+xb)/2,(ya+yb)/2)){const h=g+(nf>1?fh:3)-.12,cx=(xa+xb)/2+nx*.07,cy=(ya+yb)/2+nn*.07,a=Math.atan2(nx,nz);if(L>1.2&&!sp)CB.push(cx,h,-cy,a,L);if(rnd(bi+i*.7)>.5&&L>4)DP.push(xa+(xb-xa)*.06+nx*.08,g,-(ya+(yb-ya)*.06+nn*.08),e)}
       const wl=b.m||(b.u==4?3:hs?2:1),v=[[xa,lo,ya,0],[xb,lo,yb,L],[xb,zb,yb,L],[xa,lo,ya,0],[xb,zb,yb,L],[xa,za,ya,0]];
       for(const[x,h,n,u]of v){W.p.push(x,h,-n);W.n.push(nx,0,nz);W.a.push(u,h-g,L,e);W.d.push(fr,s,b.u==0&&b.y>=1945?.2:b.u,st);W.c.push(w.r,w.g,w.b);W.k.push(y.r,y.g,y.b,f.r,f.g,f.b);W.id.push(bi);W.m.push(door,gar,bal,win+wl*1048576)}
       // Alero: prolonga el faldón, con canto y sotabanco
@@ -342,6 +343,10 @@ for(const[k,ax,ay,bx,by,z0,z1]of town.ph){const L=Math.hypot(bx-ax,by-ay),nx=(by
 }
 // ---------- Tapias y verjas de los jardines (límite de parcela del Catastro)
 equip({scene,town,ground,add,mob});
+// si la targeta gràfica es queda sense memòria, es torna a carregar sol amb menys fotos en alta
+const CTX=(()=>{try{return+sessionStorage.getItem('pla3d-ctx')||0}catch{return 0}})();R.domElement.addEventListener('webglcontextlost',()=>{if(CTX<2&&!/[?&]gi=/.test(location.search)){try{sessionStorage.setItem('pla3d-ctx',CTX+1)}catch{}setTimeout(()=>location.reload(),600)}});
+let FOT=null;if(town.foto){FOT=posaF({scene,town,F:town.foto,mob,ult,pocs:CTX||/[?&]gi=/.test(location.search)?1:0,ani:mob?4:16,fet:()=>{dirty=true}});$('src').insertAdjacentText('beforeend',' · Façanes: 3D Carrers © ICGC (CC BY-NC-ND 4.0), adaptades per a ús privat')}
+if(!mob)new ResizeObserver(()=>{$('bar').style.bottom=$('src').offsetHeight+7+'px'}).observe($('src'));
 if(town.op)facanes({scene,town,U,GN,hook,MC,MN,AO,atlas:town.img.atlas,stu:stu2,rub:rub2,solid,ground,mob});
 // baranes, tanques i murs modelats a mà: qualsevol travesser llarg i prim a l'alçada del cos fa de barrera
 const addT=(g,m,x,y,z,a=0)=>{const q=g.parameters;if(g.type=='BoxGeometry'&&q.width>.85&&q.depth<.55){const e=ground(x,z),b=y-q.height/2-e,t=y+q.height/2-e;if(b<1.25&&t>.62&&t<4){const nx=Math.sin(a),nz=Math.cos(a),W=q.width/2;let f=0;for(const k of[-.9,.9])for(const u of[-.7,0,.7])if(solid(x+nx*k+nz*W*u,z+nz*k-nx*W*u))f=1;if(!f)(town.xs||=[]).push([x-nz*W,z+nx*W,x+nz*W,z-nx*W,Math.max(1,t),2])}}return add(g,m,x,y,z,a)};
@@ -523,6 +528,7 @@ ctl.addEventListener('change',()=>dirty=true);
 let t0=performance.now(),tq=0,nq=0;
 // un cop pujades a la targeta gràfica, les imatges pintades ja no cal tenir-les també a la memòria de l'ordinador
 if(!mob){const pr=R.properties,neteja=()=>{const C=new Map();scene.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m){const t=m[k];if(t?.isTexture&&t.image?.getContext&&t.image.width*t.image.height>6e4)(C.get(t.image)||C.set(t.image,new Set()).get(t.image)).add(t)}});for(const[c,S]of C)if([...S].every(t=>pr.get(t).__webglTexture&&pr.get(t).__version===t.version)){c.width=c.height=1}};for(const t of[4e3,9e3,2e4,45e3,9e4])setTimeout(neteja,t)}
+if(FOT)setInterval(()=>FOT(cam.position.x,cam.position.z,cam.position.y-ground(Math.max(-620,Math.min(620,cam.position.x)),Math.max(-620,Math.min(620,cam.position.z)))),350);
 const TER=terra({scene,mask:txM.image,cut:cut.image,ground,solid,mob,ult,pools:[...town.pools.map(q=>q[0]??q),...(town.net||[])].filter(Array.isArray)});
 if(ult)new THREE.TextureLoader().load('o8.webp',t=>{t.colorSpace=tx0.colorSpace;t.anisotropy=16;t.flipY=tx0.flipY;t.wrapS=tx0.wrapS;core.material.map=t;dirty=true});
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
