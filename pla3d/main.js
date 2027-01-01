@@ -189,6 +189,8 @@ town.b.forEach((b,bi)=>{
       if(st&&b.u==0&&fr<.1&&e>4.5&&b.y<1990&&!onPh((xa+xb)/2,(ya+yb)/2)){const h=g+(nf>1?fh:3)-.12,cx=(xa+xb)/2+nx*.07,cy=(ya+yb)/2+nn*.07,a=Math.atan2(nx,nz);if(L>1.2&&!sp)CB.push(cx,h,-cy,a,L);if(rnd(bi+i*.7)>.5&&L>4)DP.push(xa+(xb-xa)*.06+nx*.08,g,-(ya+(yb-ya)*.06+nn*.08),e)}
       const wl=b.m||(b.u==4?3:hs?2:1),v=[[xa,lo,ya,0],[xb,lo,yb,L],[xb,zb,yb,L],[xa,lo,ya,0],[xb,zb,yb,L],[xa,za,ya,0]];
       for(const[x,h,n,u]of v){W.p.push(x,h,-n);W.n.push(nx,0,nz);W.a.push(u,h-g,L,e);W.d.push(fr,s,b.u==0&&b.y>=1945?.2:b.u,st);W.c.push(w.r,w.g,w.b);W.k.push(y.r,y.g,y.b,f.r,f.g,f.b);W.id.push(bi);W.m.push(door,gar,bal,win+wl*1048576)}
+      // Alero: prolonga el faldón, con canto y sotabanco
+      if(Math.min(za,zb)-g-fr>.7&&L>.5){const dz=pl[0]*nx+pl[1]*nn,ea=dz<-.03,o=mt==0?(ea?.42:.16):mt==4?.2:.1,z1=top(xa+nx*o,ya+nn*o),z2=top(xb+nx*o,yb+nn*o),A=[xa+nx*o,ya+nn*o],B=[xb+nx*o,yb+nn*o],th=.13;
         for(const p of[[xa,za,ya],[xb,zb,yb],[B[0],z2,B[1]],[xa,za,ya],[B[0],z2,B[1]],[A[0],z1,A[1]]].map((p,i,a)=>p))rv(...p);
         const tc=mt==0?[.34,.2,.14]:[.5,.48,.44],q=(ps,n,c)=>{for(const i of[0,1,2,0,2,3]){X.p.push(ps[i][0],ps[i][1],-ps[i][2]);X.n.push(...n);X.c.push(...c)}};
         q([[A[0],z1-th,A[1]],[B[0],z2-th,B[1]],[B[0],z2,B[1]],[A[0],z1,A[1]]],[nx,0,nz],tc);q([[xb,zb-th,yb],[B[0],z2-th,B[1]],[A[0],z1-th,A[1]],[xa,za-th,ya]],[0,-1,0],[w.r*.8,w.g*.78,w.b*.75])}}
