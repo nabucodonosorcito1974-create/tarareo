@@ -455,7 +455,7 @@ $('cal').onclick=()=>{showL=!showL;$('cal').ariaPressed=showL;dirty=true};
 $('col').onchange=()=>{const m=+$('col').value;U.mode.value=m;const g=$('leg');g.hidden=!m;g.innerHTML=(m==1?yr.map(r=>[r[2],r[3]]):fl.map(r=>[r[1],r[2]])).map(r=>`<span><i style="background:${r[0]}"></i>${r[1]}</span>`).join('');dirty=true};
 const GO=[['Tot el poble',-30,-20,1150,.5,.62],...town.lab.filter(l=>l[4]&&!/Repsol|Perruq|Bassa/.test(l[0])).sort((a,b)=>a[0].localeCompare(b[0])).map(l=>[l[0],l[1],-l[2],/Església/.test(l[0])?95:130,-.6,.5])];
 GO.forEach((g,i)=>$('go').add(new Option(g[0],i)));
-$('go').onchange=()=>{const g=GO[$('go').value];$('go').value='';if(!g)return;if(GA.on)GA.stop();if(VW[g[0]]){stand(VW[g[0]]);passeja();return}if(walking&&g[3]<1000){setWalk(true,[g[1],g[2]]);yaw=Math.atan2(pos.x-g[1],pos.z-g[2]);pitch=.35;passeja()}else{setWalk(false);fly(...g.slice(1))}};
+$('go').add(new Option('El 206 del gual (prova)','p'));$('go').onchange=()=>{const pv=$('go').value=='p',g=GO[$('go').value];$('go').value='';if(pv){if(GA.on)GA.stop();stand({x:100.6,z:362.3,a:.3,p:-.12});passeja();GA.prova();C.focus();return}if(!g)return;if(GA.on)GA.stop();if(VW[g[0]]){stand(VW[g[0]]);passeja();return}if(walking&&g[3]<1000){setWalk(true,[g[1],g[2]]);yaw=Math.atan2(pos.x-g[1],pos.z-g[2]);pitch=.35;passeja()}else{setWalk(false);fly(...g.slice(1))}};
 function size(){R.setSize(innerWidth,innerHeight,false);sized?.();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=true}addEventListener('resize',size);
 
 // ---------- Bucle: solo dibuja cuando algo cambia
