@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+// Texturas por <img> y no por ImageBitmap: funciona también donde no se permite fetch a blob:
+try{window.createImageBitmap=undefined}catch{}
 const L=new GLTFLoader(),cache={};let clips=null;
 export const glb=k=>cache[k]||=L.loadAsync(k+'.glb').then(g=>g.scene);
 const sane=THREE.PropertyBinding.sanitizeNodeName;
