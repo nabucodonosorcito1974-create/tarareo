@@ -15,6 +15,9 @@ import {equip3} from './equip3.js';
 import {verd} from './verd.js';
 import {sindicat} from './sindicat.js';
 import {reria} from './reria.js';
+import {reria2} from './reria2.js';
+import {pau} from './pau.js';
+import {fabrica} from './fabrica.js';
 import {destrossa} from './destrossa.js';
 const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches;
 // Ejes: x = este, y = altura, z = sur. Metros desde el centro del área (UTM 31N 357125, 4580575).
@@ -305,7 +308,7 @@ equip({scene,town,ground,add,mob});
 if(town.op)facanes({scene,town,U,GN,hook,MC,MN,AO,atlas:town.img.atlas,stu:stu2,rub:rub2,solid,ground,mob});
 // baranes, tanques i murs modelats a mà: qualsevol travesser llarg i prim a l'alçada del cos fa de barrera
 const addT=(g,m,x,y,z,a=0)=>{const q=g.parameters;if(g.type=='BoxGeometry'&&q.width>.85&&q.depth<.55){const e=ground(x,z),b=y-q.height/2-e,t=y+q.height/2-e;if(b<1.25&&t>.62&&t<4){const nx=Math.sin(a),nz=Math.cos(a),W=q.width/2;let f=0;for(const k of[-.9,.9])for(const u of[-.7,0,.7])if(solid(x+nx*k+nz*W*u,z+nz*k-nx*W*u))f=1;if(!f)(town.xs||=[]).push([x-nz*W,z+nx*W,x+nz*W,z-nx*W,Math.max(1,t),2])}}return add(g,m,x,y,z,a)};
-{const K2=equip2({scene,town,ground,add:addT,stu:stu2,rub:rub2,ash:ston2});equip3({scene,town,ground,add:addT,stu:stu2,K:K2});sindicat({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2,num:'58'});reria({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2})}
+{const K2=equip2({scene,town,ground,add:addT,stu:stu2,rub:rub2,ash:ston2});const q3=equip3({scene,town,ground,add:addT,stu:stu2,K:K2});fabrica({scene,town,ground,add:addT,stu:stu2,K:{...K2,...q3}});pau({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});sindicat({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});reria({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});reria2({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2})}
 verd({scene,town,mob});
 // Frontón curvo de la Assumpció, sobre el tramo central de la fachada
 {const p=town.ph.find(p=>p[0]=='ass'),[,ax,ay,bx,by,z0]=p,L=Math.hypot(bx-ax,by-ay),nx=(by-ay)/L,ny=-(bx-ax)/L,s=new THREE.Shape(),w=4.3,h=18.8;s.moveTo(-w,0);s.lineTo(w,0);s.lineTo(w,h-1.2);s.absarc(0,h-1.2,w,0,Math.PI,false);s.closePath();const o=new THREE.Path();o.absarc(0,h+.9,.45,0,7);s.holes.push(o);
@@ -445,6 +448,9 @@ function pick(e){const r=C.getBoundingClientRect();ray.setFromCamera(new THREE.V
 const PN={srn:['Església de Sant Ramon de Penyafort',15],ass:["Església de l'Assumpció",13],marq:['Casa de la Marquesa',5],m31:['Casa del carrer Major, 31',7],mitg:['Casa Mitger',5],pn:['Portal Nord',11],pse:['Portal Sud',9],ros:['Portal del Roser',9],sing:['Casa Single',12],sap:['Casa Saperes',13]};
 const VW={};for(const p of town.ph)if(PN[p[0]]){const[k,ax,ay,bx,by,z0,z1]=p,L=Math.hypot(bx-ax,by-ay),x=(ax+bx)/2,n=(ay+by)/2,nx=(by-ay)/L,nn=-(bx-ax)/L,[t,d]=PN[k];VW[t]={x:x+nx*d,z:-(n+nn*d),a:Math.atan2(nx,-nn),p:Math.min(.42,Math.atan2((z1-z0)*.42-1.6,d))};if(!town.lab.some(l=>l[0]==t))town.lab.push([t,x+nx*.5,n+nn*.5,z1-4,1,500])}
 {const f=town.fc.find(f=>f[1]==785),x=(f[2]+f[4])/2,n=(f[3]+f[5])/2,t='Carrer Joan Maragall, 17';VW[t]={x:x-1.2,z:-n+6.6,a:-.12,p:.16};town.lab.push([t,x,n-.6,f[7]+.4,1,400])}
+VW['La Fàbrica']={x:107,z:66,a:.55,p:.2};if(!town.lab.some(l=>l[0]=='La Fàbrica'))town.lab.push(['La Fàbrica',84,10,11,1,900]);
+VW['Carrer de Joan Trenchs, 8']={x:-104.6,z:-5.2,a:-2.45,p:.14};town.lab.push(['Carrer de Joan Trenchs, 8',-102.6,.5,7.5,1,260]);
+{const t='Plaça de Pau Casals, 1';VW[t]={x:-262.5,z:-111.5,a:1.4,p:.2};town.lab.push([t,-267.2,112.3,8.6,1,300])}
 {const t='Ca la Carme (c. de la Rèria, 59)',a=2.066;VW[t]={x:-205.4+Math.sin(a)*7.6,z:-139.6+Math.cos(a)*7.6,a:a-.12,p:.2};town.lab.push([t,-205.4+.8,139.6+.45,9.9,1,420])}
 for(const[k,t,d]of[['mer4','Carrer de la Mercè, 4',13],['mer2','Carrer de la Mercè, 2',12],['ma57','Carrer Major, 57',5],['ma52','Carrer Major, 52',5],['ma41','Carrer Major, 41',5]]){const f=town.fc.find(f=>f[0]=='c_'+k);if(!f)continue;const L=Math.hypot(f[4]-f[2],f[5]-f[3]),nx=(f[5]-f[3])/L,nn=-(f[4]-f[2])/L,q=k=='mer4'?.36:.5,x=f[2]+(f[4]-f[2])*q,n=f[3]+(f[5]-f[3])*q;VW[t]={x:x+nx*d,z:-(n+nn*d),a:Math.atan2(nx,-nn),p:d>9?.14:.3};town.lab.push([t,x+nx*.6,n+nn*.6,f[7]+.5,1,260])}
 const stand=v=>{setWalk(true,[v.x,v.z]);pos.set(v.x,ground(v.x,v.z)+1.65,v.z);yaw=v.a;pitch=v.p;shadowDirty=dirty=true};
