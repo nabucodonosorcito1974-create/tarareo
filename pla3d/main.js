@@ -6,6 +6,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {N8AOPass} from 'n8ao';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {makeGame} from './game.js';
 const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches;
 // Ejes: x = este, y = altura, z = sur. Metros desde el centro del área (UTM 31N 357125, 4580575).
 const H=625;
@@ -63,7 +64,7 @@ R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xffffff,500,11000);
 const cam=new THREE.PerspectiveCamera(50,1,1,24000);
 const U={night:{value:0},mode:{value:0},sel:{value:-1}};
-let dirty=true,shadowDirty=true,sized=null;
+let dirty=true,shadowDirty=true,sized=null,GA={on:false},lampOff=false;
 
 // ---------- Terreno: casco a 2,5 m, entorno de 4 km y horizonte de 20 km
 const T0=i16(land.t0);
@@ -376,7 +377,7 @@ function light(){const h=+$('hr').value;$('ht').textContent=String(h|0).padStart
   const u=skM.uniforms;u.top.value=mx(1);u.hor.value=mx(2);u.sc.value=mx(3).multiplyScalar(Math.max(0,Math.min(1,sa*12+.8)));u.sd.value.copy(sdir);
   U.night.value=1-Math.min(1,Math.max(0,(sa+.05)/.13));sun.color=mx(3);sun.intensity=nu(4);hem.intensity=.3+1.75*Math.max(0,sa)+U.night.value*.2;hem.color.set('#fff3e2');hem.groundColor.set('#d8b48c');scene.environmentIntensity=nu(5)*1.25;u.gc.value.set('#9a8468').multiplyScalar(.04+.55*Math.max(0,sa));envDirty=true;U.sunW.value.copy(sdir);
   if(sdir.y<.05){if(sdir.y<-.02)sdir.set(.35,.75,.3).normalize();else sdir.setY(.05).normalize()}
-  scene.fog.color=mx(2).lerp(mx(1),.25);headM.emissiveIntensity=U.night.value*7;glM.opacity=U.night.value*.6;glow.visible=U.night.value>.02;R.toneMappingExposure=.76+U.night.value*.5;shadowDirty=dirty=true}
+  scene.fog.color=mx(2).lerp(mx(1),.25);headM.emissiveIntensity=U.night.value*7;glM.opacity=U.night.value*.6;if(lampOff){headM.emissiveIntensity=0;glM.opacity=0}glow.visible=U.night.value>.02;R.toneMappingExposure=.76+U.night.value*.5;shadowDirty=dirty=true}
 
 // ---------- Cámara
 const ctl=new MapControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.maxPolarAngle=1.5;ctl.minDistance=15;ctl.maxDistance=5000;ctl.zoomToCursor=true;
@@ -394,10 +395,10 @@ function setWalk(w,at){if(w==walking&&!at)return;walking=w;anim=null;U.sel.value
 const C=R.domElement;let drag=null,moved=0;
 C.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};moved=0;anim=null;if(walking)C.setPointerCapture(e.pointerId)});
 C.addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(walking){yaw+=dx*.0045;pitch=Math.max(-1.2,Math.min(1.3,pitch+dy*.0045))}drag.x=e.clientX;drag.y=e.clientY;dirty=true});
-addEventListener('pointerup',e=>{if(drag&&e.target==C&&moved<6)pick(e);drag=null});addEventListener('pointercancel',()=>drag=null);
+addEventListener('pointerup',e=>{if(drag&&e.target==C&&moved<6&&!GA.on)pick(e);drag=null});addEventListener('pointercancel',()=>drag=null);
 C.addEventListener('wheel',()=>anim=null,{passive:true});
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr',ShiftLeft:'run'};
-addEventListener('keydown',e=>{if(!walking||/SELECT|INPUT/.test(e.target.tagName))return;if(KM[e.code]){keys[KM[e.code]]=1;dirty=true;e.preventDefault()}if(e.code=='Escape')setWalk(false)});addEventListener('keyup',e=>{delete keys[KM[e.code]]});addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
+addEventListener('keydown',e=>{if(!walking||/SELECT|INPUT/.test(e.target.tagName))return;if(KM[e.code]){keys[KM[e.code]]=1;dirty=true;e.preventDefault()}if(e.code=='Escape'&&!GA.on)setWalk(false)});addEventListener('keyup',e=>{delete keys[KM[e.code]]});addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 {const J=$('joy'),i=J.firstElementChild,mv=e=>{const r=J.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45;const m=Math.max(1,Math.hypot(x,y));joy.x=x/m;joy.y=y/m;i.style.transform=`translate(${joy.x*33}px,${joy.y*33}px)`;dirty=true},up=()=>{joy.x=joy.y=0;i.style.transform=''};
  J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);mv(e)};J.onpointermove=e=>J.hasPointerCapture(e.pointerId)&&mv(e);J.onpointerup=J.onpointercancel=up}
 
@@ -440,7 +441,8 @@ function shadows(){const f=walking?pos:ctl.target,r=walking?75:Math.min(700,Math
   if(!shadowDirty&&sc.distanceTo(f)<r*.2&&Math.abs(r-sr)<r*.2)return;sc.copy(f);sr=r;shadowDirty=false;const s=sun.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=3000;sun.shadow.radius=2990*.022/(2*r);s.updateProjectionMatrix();sun.target.position.copy(f);sun.position.copy(f).addScaledVector(sdir,1500);sun.target.updateMatrixWorld();sun.shadow.normalBias=r/sm*2.2;R.shadowMap.needsUpdate=true}
 ctl.addEventListener('change',()=>dirty=true);
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(walking){const sp=(keys.run?9:3.6)*dt,f=(keys.f?1:0)-(keys.b?1:0)-joy.y,s=(keys.r?1:0)-(keys.l?1:0)+joy.x;yaw+=((keys.tl?1:0)-(keys.tr?1:0))*1.7*dt;
+  if(GA.on){GA.tick(dt);dirty=true}
+  else if(walking){const sp=(keys.run?9:3.6)*dt,f=(keys.f?1:0)-(keys.b?1:0)-joy.y,s=(keys.r?1:0)-(keys.l?1:0)+joy.x;yaw+=((keys.tl?1:0)-(keys.tr?1:0))*1.7*dt;
     if(f||s||keys.tl||keys.tr){const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp,m=.55;
       if(!solid(pos.x+dx+Math.sign(dx)*m,pos.z)&&Math.abs(pos.x+dx)<620)pos.x+=dx;if(!solid(pos.x,pos.z+dz+Math.sign(dz)*m)&&Math.abs(pos.z+dz)<620)pos.z+=dz;pos.y=ground(pos.x,pos.z)+1.65;dirty=true}
     cam.position.copy(pos);cam.rotation.set(pitch,yaw,0,'YXZ')}
@@ -450,6 +452,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   requestAnimationFrame(frame)}
 sized=()=>comp?.setSize(innerWidth,innerHeight);size();light();fly(-165,-8,150,-2.5,.42,0);requestAnimationFrame(frame);
 window.PLA={go:n=>stand(VW[n]),fly,setWalk,look:(y,p)=>{yaw=y;pitch=p;dirty=true},hour:h=>{$('hr').value=h;light()}};
+// ---------- Juego
+const place=n=>{const v=VW[n];if(v)return free(v.x,v.z);const l=town.lab.find(l=>l[0]==n),[x,z]=street(l[1],-l[2]);return /Parc la/.test(n)?free(l[1],-l[2]):free(x,z)};
+let GM=null;const game=()=>GM||=makeGame({scene,cam,ground,solid,pos,keys,joy,town,place,mob,get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},hour:h=>{$('hr').value=h;light()},lamps:o=>{lampOff=o;light()},focus:()=>C.focus(),unstick:()=>{const[x,z]=street(pos.x,pos.z);[pos.x,pos.z]=free(x,z)},
+  enter:(x,z)=>{setWalk(true,[x,z]);cam.fov=mob?66:58;cam.updateProjectionMatrix();$('joy').hidden=!mob},leave:()=>{setWalk(true,[pos.x,pos.z])}});
+$('play').onclick=()=>{GA=game();GA.start()};window.PLA.game=()=>{GA=game();return GA};
 $('ld').hidden=true;
 }
 load().then(start).catch(e=>{console.error(e);$('lt').textContent='No se ha podido abrir la vista 3D en este navegador. Prueba a recargar la página.'});

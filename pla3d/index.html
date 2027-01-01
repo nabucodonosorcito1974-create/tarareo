@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>El Pla de Santa Maria en 3D</title>
-<meta name="claude:search" content="Maqueta 3D navegable de El Pla de Santa Maria (Alt Camp, Tarragona), hecha con Catastro, LiDAR del ICGC, relieve del IGN y OpenStreetMap. Se puede sobrevolar, pasear a pie, cambiar la hora del día, ver los nombres de las calles y colorear los edificios por antigüedad o altura. Mapa 3D, gemelo digital, visor urbano.">
+<meta name="claude:search" content="Maqueta 3D navegable de El Pla de Santa Maria (Alt Camp, Tarragona), hecha con Catastro, LiDAR del ICGC, relieve del IGN y OpenStreetMap. Incluye un juego de misiones con personaje. Se puede sobrevolar, pasear a pie, cambiar la hora del día, ver los nombres de las calles y colorear los edificios por antigüedad o altura. Mapa 3D, gemelo digital, visor urbano.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -12,7 +12,7 @@ h1{position:fixed;left:14px;top:10px;margin:0;font-size:22px;font-weight:650;lin
 #bar{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;padding:4px 8px;width:max-content;max-width:calc(100% - 12px)}
 button,select{font:inherit;color:#fff;background:#ffffff1c;border:0;border-radius:7px;min-height:36px;padding:0 11px;cursor:pointer}
 select{max-width:150px}option{background:#1d2420}
-button[aria-pressed=true]{background:#e2703a;color:#1a0d05;font-weight:600}
+#play{background:#ffd9b8;color:#1a0d05;font-weight:650}button[aria-pressed=true]{background:#e2703a;color:#1a0d05;font-weight:600}
 :focus-visible{outline:2px solid #ffc9a8;outline-offset:1px}
 label{display:flex;align-items:center;gap:7px}#hr{width:130px;accent-color:#e2703a}#ht{width:44px;font-variant-numeric:tabular-nums}
 #inf{position:fixed;right:12px;top:12px;padding:9px 12px;max-width:250px}#inf b{display:block}
@@ -29,7 +29,7 @@ label{display:flex;align-items:center;gap:7px}#hr{width:130px;accent-color:#e270
 <div id="leg" class="b" hidden></div><div id="inf" class="b" hidden></div>
 <div id="joy" hidden><i></i></div>
 <div id="bar" class="b">
-<button id="fly" aria-pressed="true">Volar</button><button id="walk" aria-pressed="false">Pasear</button>
+<button id="play">Jugar</button><button id="fly" aria-pressed="true">Volar</button><button id="walk" aria-pressed="false">Pasear</button>
 <label title="Hora del día"><input id="hr" type="range" min="0" max="23.75" step=".25" value="17.5" aria-label="Hora del día"><span id="ht">17:30</span></label>
 <button id="cal" aria-pressed="true">Calles</button>
 <select id="col" aria-label="Color de los edificios"><option value="0">Color real</option><option value="1">Antigüedad</option><option value="2">Plantas</option></select>
