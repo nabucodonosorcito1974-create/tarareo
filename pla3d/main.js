@@ -482,10 +482,10 @@ sized=()=>comp?.setSize(innerWidth,innerHeight);size();light();fly(-165,-8,150,-
 window.PLA={go:n=>stand(VW[n]),at:(x,n,a,p=.1)=>stand({x,z:-n,a,p}),fly,setWalk,look:(y,p)=>{yaw=y;pitch=p;dirty=true},hour:h=>{$('hr').value=h;light()}};
 // ---------- Juego
 const place=n=>{const v=VW[n];if(v)return free(v.x,v.z);const l=town.lab.find(l=>l[0]==n),[x,z]=street(l[1],-l[2]);return /Parc la/.test(n)?free(l[1],-l[2]):free(x,z)};
-WD=makeWorld({scene,town,ground,solid,mob,place});WD.onReady=()=>{shadowDirty=dirty=true;WD.near(ctl.target.x,ctl.target.z,true)};
-let GM=null,DS=null;const game=()=>GM||=makeGame({canvas:R.domElement,walls,roofs,des:()=>DS||=destrossa({scene,town,ground,walls,roofs,world:WD,skip:PRE}),scene,cam,ground,solid,pos,keys,joy,town,place,mob,world:WD,get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},hour:h=>{$('hr').value=h;light()},lamps:o=>{lampOff=o;light()},focus:()=>C.focus(),unstick:()=>{const[x,z]=street(pos.x,pos.z);[pos.x,pos.z]=free(x,z)},
+WD=makeWorld({scene,town,ground,solid,mob,place});WD.ombres=()=>{shadowDirty=dirty=true};WD.onReady=()=>{shadowDirty=dirty=true;WD.near(ctl.target.x,ctl.target.z,true)};
+let GM=null,DS=null;const game=()=>GM||=makeGame({canvas:R.domElement,walls,roofs,des:()=>DS||=destrossa({mob,scene,town,ground,walls,roofs,world:WD,skip:PRE}),scene,cam,ground,solid,pos,keys,joy,town,place,mob,world:WD,get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},hour:h=>{$('hr').value=h;light()},lamps:o=>{lampOff=o;light()},focus:()=>C.focus(),unstick:()=>{const[x,z]=street(pos.x,pos.z);[pos.x,pos.z]=free(x,z)},
   enter:(x,z)=>{if(!mob&&ql<1){ql=1;const r=Math.min(devicePixelRatio,1.25);R.setPixelRatio(r);comp?.setPixelRatio(r);if(ao){ao.configuration.halfRes=true;ao.configuration.aoSamples=14}}setWalk(true,[x,z]);cam.fov=mob?66:58;cam.updateProjectionMatrix();$('joy').hidden=!mob},leave:()=>{setWalk(true,[pos.x,pos.z])}});
-$('play').onclick=()=>{GA=game();if(GA.on)GA.stop();GA.start()};window.PLA.q=()=>ql;window.PLA.world=WD;window.PLA.game=()=>{GA=game();return GA};window.PLA.passeja=passeja;window.PLA.des=()=>DS;
+$('rei').onclick=()=>{GA=game();if(!GA.on){GA.reinicia();GA.stop()}};$('play').onclick=()=>{GA=game();if(GA.on)GA.stop();GA.start()};window.PLA.q=()=>ql;window.PLA.world=WD;window.PLA.game=()=>{GA=game();return GA};window.PLA.passeja=passeja;window.PLA.des=()=>DS;
 $('ld').hidden=true;
 }
 load().then(start).catch(e=>{console.error(e);$('lt').textContent='No s’ha pogut obrir la vista 3D en aquest navegador. Prova de tornar a carregar la pàgina.'});
