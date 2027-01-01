@@ -16,3 +16,6 @@ Estas imágenes derivadas se comparten con la misma licencia. Fotos originales:
 https://commons.wikimedia.org/wiki/Category:El_Pla_de_Santa_Maria
 
 Texturas de suelo, revoco y mampostería (`gnd.jpg` y parte de `mat_c.jpg` y `mat_n.jpg`): fotografías CC0 de Wikimedia Commons. Oclusión ambiental: n8ao (CC0).
+
+
+Fachadas casa por casa: carrer Joan Maragall, carrer de la Mercè (pares) y tramo norte del carrer Major, dibujadas a mano por observación. Límites de parcela y tapias: Dirección General del Catastro (INSPIRE).
