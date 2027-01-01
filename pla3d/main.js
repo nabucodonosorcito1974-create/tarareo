@@ -12,6 +12,7 @@ import {equip} from './equip.js';
 import {facanes} from './facana.js';
 import {equip2} from './equip2.js';
 import {equip3} from './equip3.js';
+import {destrossa} from './destrossa.js';
 const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches;
 // Ejes: x = este, y = altura, z = sur. Metros desde el centro del área (UTM 31N 357125, 4580575).
 const H=625;
@@ -223,7 +224,7 @@ rm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VS+'attribute 
 gA=1.;gR=vL>3.5&&vL<4.5?.6:.88;gT=normalize(vT1);gB=normalize(vB1);vec3 q=vL<.5?vec3(vU/vec2(1.84,2.1),0.):vL<4.5?vec3(vU/vec2(2.1,3.),4.):vec3(vU/1.68,5.);vec3 t=texture(mC,q).rgb*2.38;t=mix(t,vec3(dot(t,vec3(.5,.35,.15)))*vec3(1.03,1.,.95),.6);gN=tn(q);
 vec3 c=diffuseColor.rgb*t;c*=.8+.24*ns(vP.xz*.55)+.18*ns(vP.xz*2.3);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.02,1.,.9)*1.1,.55*smoothstep(.55,.85,ns(vP.xz*.8+7.)*.65+ns(vP.xz*3.)*.35));
 if(mode>.5)c=vK*(.6+.4*dot(t,vec3(.33)));diffuseColor.rgb=mix(c,vec3(1.,.45,.12),vS*.55);`);hook(s)};
-const walls=new THREE.Mesh(wg,wm),roofs=new THREE.Mesh(rg,rm);
+const PRE=[...scene.children];const walls=new THREE.Mesh(wg,wm),roofs=new THREE.Mesh(rg,rm);
 const xg=new THREE.BufferGeometry();xg.setAttribute('position',fa(X.p,3));xg.setAttribute('normal',fa(X.n,3));xg.setAttribute('color',fa(X.c,3));const trim=new THREE.Mesh(xg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide}));
 for(const m of[walls,roofs,trim]){m.castShadow=m.receiveShadow=true;scene.add(m)}
 const inst=(g,m,n,f,sh=true)=>{const I=new THREE.InstancedMesh(g,m,n),o=new THREE.Object3D();for(let i=0;i<n;i++){o.scale.set(1,1,1);o.rotation.set(0,0,0);f(o,i,I);o.updateMatrix();I.setMatrixAt(i,o.matrix)}I.castShadow=sh;I.receiveShadow=true;I.frustumCulled=false;scene.add(I);return I};
@@ -482,9 +483,9 @@ window.PLA={go:n=>stand(VW[n]),at:(x,n,a,p=.1)=>stand({x,z:-n,a,p}),fly,setWalk,
 // ---------- Juego
 const place=n=>{const v=VW[n];if(v)return free(v.x,v.z);const l=town.lab.find(l=>l[0]==n),[x,z]=street(l[1],-l[2]);return /Parc la/.test(n)?free(l[1],-l[2]):free(x,z)};
 WD=makeWorld({scene,town,ground,solid,mob,place});WD.onReady=()=>{shadowDirty=dirty=true;WD.near(ctl.target.x,ctl.target.z,true)};
-let GM=null;const game=()=>GM||=makeGame({scene,cam,ground,solid,pos,keys,joy,town,place,mob,world:WD,get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},hour:h=>{$('hr').value=h;light()},lamps:o=>{lampOff=o;light()},focus:()=>C.focus(),unstick:()=>{const[x,z]=street(pos.x,pos.z);[pos.x,pos.z]=free(x,z)},
+let GM=null,DS=null;const game=()=>GM||=makeGame({canvas:R.domElement,walls,roofs,des:()=>DS||=destrossa({scene,town,ground,walls,roofs,world:WD,skip:PRE}),scene,cam,ground,solid,pos,keys,joy,town,place,mob,world:WD,get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},hour:h=>{$('hr').value=h;light()},lamps:o=>{lampOff=o;light()},focus:()=>C.focus(),unstick:()=>{const[x,z]=street(pos.x,pos.z);[pos.x,pos.z]=free(x,z)},
   enter:(x,z)=>{if(!mob&&ql<1){ql=1;const r=Math.min(devicePixelRatio,1.25);R.setPixelRatio(r);comp?.setPixelRatio(r);if(ao){ao.configuration.halfRes=true;ao.configuration.aoSamples=14}}setWalk(true,[x,z]);cam.fov=mob?66:58;cam.updateProjectionMatrix();$('joy').hidden=!mob},leave:()=>{setWalk(true,[pos.x,pos.z])}});
-$('play').onclick=()=>{GA=game();if(GA.on)GA.stop();GA.start()};window.PLA.q=()=>ql;window.PLA.world=WD;window.PLA.game=()=>{GA=game();return GA};window.PLA.passeja=passeja;
+$('play').onclick=()=>{GA=game();if(GA.on)GA.stop();GA.start()};window.PLA.q=()=>ql;window.PLA.world=WD;window.PLA.game=()=>{GA=game();return GA};window.PLA.passeja=passeja;window.PLA.des=()=>DS;
 $('ld').hidden=true;
 }
 load().then(start).catch(e=>{console.error(e);$('lt').textContent='No s’ha pogut obrir la vista 3D en aquest navegador. Prova de tornar a carregar la pàgina.'});
