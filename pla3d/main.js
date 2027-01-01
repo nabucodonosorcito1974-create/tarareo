@@ -24,10 +24,11 @@ import {reria2} from './reria2.js';
 import {passeig} from './passeig.js';
 import {escola} from './escola.js';
 import {futbol} from './futbol.js';
+import {mobil,to} from './mobil.js';
 import {pau} from './pau.js';
 import {fabrica} from './fabrica.js';
 import {destrossa} from './destrossa.js';
-const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches;
+const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);if(mob)document.body.classList.add('mob');let MO=null,tM=0;
 // Ejes: x = este, y = altura, z = sur. Metros desde el centro del área (UTM 31N 357125, 4580575).
 const H=625;
 
@@ -95,7 +96,7 @@ const hook=s=>{s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap
 const R=new THREE.WebGLRenderer({canvas:$('v'),antialias:true,powerPreference:'high-performance',stencil:false});
 R.setPixelRatio(Math.min(devicePixelRatio,mob?1.6:2));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
-R.toneMapping=THREE.AgXToneMapping;
+R.toneMapping=THREE.AgXToneMapping;if(mob)to(R);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xffffff,90,6500);
 const cam=new THREE.PerspectiveCamera(50,1,1,24000);
 const U={night:{value:0},mode:{value:0},sel:{value:-1}};
@@ -363,7 +364,7 @@ for(const[k,q,g,h,aw,sp,ml]of town.br){const P=[0,1,2,3].map(i=>new THREE.Vector
   .replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*vec3(.9,1.,.35)*.10*(1.-.93*night);\n#include <opaque_fragment>')};
  const q=mob?.5:1,M=new THREE.Matrix4(),R4=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),c=new THREE.Color(),oc=new THREE.Color();
  const G=[crown(120*q|0,.36,0,1),crown(46*q|0,.44,2,1),crown(80*q|0,.34,1,1.1,y=>y>0?1-.75*y:1-.25*y*y),crown(18*q|0,.52,2,1)],B=[.24,.22,.05,.02];
- const tg=new THREE.CylinderGeometry(.55,1,1,7,3).translate(0,.5,0);{const p=tg.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)+Math.sin(p.getY(i)*4)*.35)}
+ const tg=new THREE.CylinderGeometry(.55,1,1,mob?4:7,mob?1:3,mob).translate(0,.5,0);{const p=tg.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)+Math.sin(p.getY(i)*4)*.35)}
  const tl=[...sets[0].map(i=>[i,.24]),...sets[1].map(i=>[i,.22]),...sets[2].map(i=>[i,.05])];
  const FT=[];sets.forEach((s,k)=>{const I=new THREE.InstancedMesh(G[k],m,s.length);s.forEach((i,j)=>{const x=A[i*8]/10,z=-A[i*8+1]/10,y=A[i*8+2]/10,h=A[i*8+3]/10,r=A[i*8+4]/10*(k==2?1.15:1.12),hh=h*(1-B[k])/2;
    R4.setFromAxisAngle(Y,rnd(i)*6.28);M.compose(new THREE.Vector3(x,y+h*B[k]+hh*.96,z),R4,new THREE.Vector3(r,hh*1.06,r));I.setMatrixAt(j,M);
@@ -502,6 +503,7 @@ const sc=new THREE.Vector3(1e9,0,0);let sr=0,last=performance.now(),ql=0,qs=0,qn
 function shadows(){const f=walking?pos:ctl.target,r=walking?75:Math.min(700,Math.max(120,cam.position.distanceTo(f)*.75));
   if(!shadowDirty&&sc.distanceTo(f)<r*.2&&Math.abs(r-sr)<r*.2)return;sc.copy(f);sr=r;shadowDirty=false;const s=sun.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=3000;sun.shadow.radius=2990*.022/(2*r);s.updateProjectionMatrix();sun.target.position.copy(f);sun.position.copy(f).addScaledVector(sdir,1500);sun.target.updateMatrixWorld();sun.shadow.normalBias=r/sm*2.2;R.shadowMap.needsUpdate=true}
 ctl.addEventListener('change',()=>dirty=true);
+let t0=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(GA.on){GA.tick(dt);dirty=true}
   else if(walking){const sp=(keys.run?9:3.6)*dt,f=(keys.f?1:0)-(keys.b?1:0)-joy.y,s=(keys.r?1:0)-(keys.l?1:0)+joy.x;yaw+=((keys.tl?1:0)-(keys.tr?1:0))*1.7*dt;
@@ -511,16 +513,18 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   else{if(anim){const k=Math.min(1,(now-anim.s)/anim.ms),e=k<.5?4*k*k*k:1-(2-2*k)**3/2;cam.position.lerpVectors(anim.p0,anim.p,e);ctl.target.lerpVectors(anim.t0,anim.t,e);if(k==1)anim=null;dirty=true}
     ctl.update();const g=(Math.abs(cam.position.x)<H&&Math.abs(cam.position.z)<H?ground(cam.position.x,cam.position.z):-200)+2;if(cam.position.y<g)cam.position.y=g}
   if(WD){if(walking){if(!wk){wk=true;WD.start(pos.x,pos.z);WD.show(true)}if(WD.tick(dt,pos.x,pos.z))shadowDirty=true;if(nearTrees(pos.x,pos.z))shadowDirty=true;dirty=true}else{if(wk){wk=false;WD.show(false)}if(WD.near(ctl.target.x,ctl.target.z))shadowDirty=dirty=true}}
-  if(dirty){dirty=false;if(envDirty)envir();shadows();sky.position.copy(cam.position);if(!mob&&ql<3)post();else R.render(scene,cam);if(!window.fixq){const d=now-lr;lr=now;if(d<700&&document.visibilityState=='visible'&&document.hasFocus()){qs+=Math.min(d,120);if(++qn==40){const f=qs/40;qs=qn=0;if(f>19.5&&ql<4){ql++;const q=[0,Math.min(devicePixelRatio,1.25),1,1,.8][ql];R.setPixelRatio(q);comp?.setPixelRatio(q);if(ao){ao.configuration.halfRes=true;ao.configuration.aoSamples=ql>1?8:14}size()}}}}labels()}
+  if(MO){const w=walking,f=w?pos:ctl.target,d=w?0:cam.position.distanceTo(f);if(MO.tick(f.x,f.z,w?[150,125,105,85,70][ql]:d>700?60:Math.min(300,150+d)))shadowDirty=dirty=true}
+  if(dirty){dirty=false;if(envDirty)envir();if(!mob||now-tM>160){tM=now;shadows()}sky.position.copy(cam.position);if(!mob&&ql<3)post();else R.render(scene,cam);if(!window.fixq){const d=now-lr;lr=now;if(d<700&&document.visibilityState=='visible'&&(mob?now>t0+6000:document.hasFocus())){qs+=Math.min(d,120);if(++qn==40){const f=qs/40;qs=qn=0;if(f>(mob?27:19.5)&&ql<4){ql++;const q=(mob?[0,1.35,1.15,1,.8]:[0,Math.min(devicePixelRatio,1.25),1,1,.8])[ql];R.setPixelRatio(q);comp?.setPixelRatio(q);if(ao){ao.configuration.halfRes=true;ao.configuration.aoSamples=ql>1?8:14}size()}}}}labels()}
   requestAnimationFrame(frame)}
 sized=()=>comp?.setSize(innerWidth,innerHeight);size();light();fly(-165,-8,150,-2.5,.42,0);requestAnimationFrame(frame);
-window.PLA={go:n=>stand(VW[n]),at:(x,n,a,p=.1)=>stand({x,z:-n,a,p}),fly,setWalk,look:(y,p)=>{yaw=y;pitch=p;dirty=true},hour:h=>{$('hr').value=h;light()}};
+window.PLA={R,scene,go:n=>stand(VW[n]),at:(x,n,a,p=.1)=>stand({x,z:-n,a,p}),fly,setWalk,look:(y,p)=>{yaw=y;pitch=p;dirty=true},hour:h=>{$('hr').value=h;light()}};
 // ---------- Juego
 const place=n=>{const v=VW[n];if(v)return free(v.x,v.z);const l=town.lab.find(l=>l[0]==n),[x,z]=street(l[1],-l[2]);return /Parc la/.test(n)?free(l[1],-l[2]):free(x,z)};
 WD=makeWorld({scene,town,ground,solid,mob,place});WD.ombres=()=>{shadowDirty=dirty=true};WD.onReady=()=>{shadowDirty=dirty=true;WD.near(ctl.target.x,ctl.target.z,true)};
 let GM=null,DS=null;const game=()=>GM||=makeGame({canvas:R.domElement,walls,roofs,des:()=>DS||=destrossa({mob,scene,town,ground,walls,roofs,world:WD,skip:PRE}),scene,cam,ground,solid,pos,keys,joy,town,place,mob,world:WD,get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},hour:h=>{$('hr').value=h;light()},lamps:o=>{lampOff=o;light()},focus:()=>C.focus(),unstick:()=>{const[x,z]=street(pos.x,pos.z);[pos.x,pos.z]=free(x,z)},
   enter:(x,z)=>{qs=qn=0;setWalk(true,[x,z]);cam.fov=mob?66:58;cam.updateProjectionMatrix();$('joy').hidden=!mob},leave:()=>{setWalk(true,[pos.x,pos.z])}});
 $('rei').onclick=()=>{GA=game();if(!GA.on){GA.reinicia();GA.stop()}};$('play').onclick=()=>{GA=game();if(GA.on)GA.stop();GA.start()};window.PLA.q=()=>ql;window.PLA.world=WD;window.PLA.game=()=>{GA=game();return GA};window.PLA.passeja=passeja;window.PLA.des=()=>DS;
+if(mob){MO=mobil({scene,town});dirty=shadowDirty=true;$('fon').hidden=false;$('fon').onclick=()=>document.body.classList.toggle('fonts');const ple=()=>{try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch{}};$('play').addEventListener('click',ple);$('walk').addEventListener('click',ple);R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('ld').hidden=false;$('lt').textContent='El mòbil s’ha quedat sense memòria gràfica. Tanca altres aplicacions i torna a carregar.'})}t0=performance.now();
 $('ld').hidden=true;
 }
 load().then(start).catch(e=>{console.error(e);$('lt').textContent='No s’ha pogut obrir la vista 3D en aquest navegador. Prova de tornar a carregar la pàgina.'});

@@ -2,7 +2,8 @@
 <html lang="ca"><head><meta charset="utf-8">
 <title>El Pla de Santa Maria en 3D</title>
 <meta name="claude:search" content="Maqueta 3D navegable del Pla de Santa Maria (Alt Camp, Tarragona), feta amb Cadastre, LiDAR de l'ICGC, relleu de l'IGN i OpenStreetMap. Inclou un joc de missions amb personatge. Es pot sobrevolar, passejar a peu, canviar l'hora del dia, veure els noms dels carrers i pintar els edificis per antiguitat o plantes. Mapa 3D, bessó digital, visor urbà.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1d2420"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#b9cfe0;color:#fff;color-scheme:dark;font:15px/1.4 "Segoe UI",system-ui,sans-serif}
@@ -23,6 +24,14 @@ label{display:flex;align-items:center;gap:7px}#hr{width:130px;accent-color:#e270
 #ld{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#3b4a3d;font-size:17px}#ld div{height:5px;width:240px;background:#fff3;border-radius:3px;margin-top:10px}#ld div i{display:block;height:100%;width:0;background:#e2703a;border-radius:3px}
 [hidden]{display:none!important}
 @media(max-width:600px){#hr{width:90px}select{max-width:112px}button{padding:0 9px}#src{font-size:9.5px;line-height:1.2;white-space:normal}#bar{bottom:32px}#joy{bottom:136px}}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.mob #src{display:none}.mob.fonts #src{display:block;background:#1d2420f2;border-radius:10px;left:8px;right:8px;bottom:104px;padding:10px;font-size:12px;z-index:9;text-align:left;pointer-events:auto}
+.mob #bar{bottom:calc(8px + env(safe-area-inset-bottom));gap:5px 6px;padding:5px;width:auto;left:6px;right:6px;transform:none;max-width:none}.mob #bar button,.mob #bar select{min-height:38px;padding:0 9px;font-size:14px;flex:0 1 auto}.mob #bar select{max-width:104px}.mob #hr{width:74px}.mob #ht{width:38px;font-size:13px}.mob h1{font-size:17px}
+.mob #joy{bottom:calc(112px + env(safe-area-inset-bottom));left:16px}body.mob.pl #joy{bottom:calc(26px + env(safe-area-inset-bottom))}
+.mob #gt2{left:auto!important;right:10px;transform:none!important;bottom:calc(112px + env(safe-area-inset-bottom))!important;display:flex;gap:7px}.mob #gt2 button{width:58px;min-height:58px;border-radius:50%;padding:0;font-size:12.5px;touch-action:none}.mob.pl #gt2{bottom:calc(24px + env(safe-area-inset-bottom))!important}
+.mob #gh>div:not(#gt2){left:auto;right:10px;transform:none;bottom:calc(178px + env(safe-area-inset-bottom));flex-wrap:wrap;justify-content:flex-end;max-width:62vw}.mob.pl #gh>div:not(#gt2){bottom:calc(90px + env(safe-area-inset-bottom))}.mob #gh>div button[data-a=f]{min-height:58px;min-width:70px;border-radius:29px;background:#b5352a;touch-action:none}.mob #gt2 [aria-pressed=true]{background:#e2703a!important}
+.mob #ga{bottom:calc(160px + env(safe-area-inset-bottom))!important;right:10px!important}
+@media(orientation:landscape) and (max-height:520px){.mob #bar{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 12px);flex-wrap:nowrap}.mob #joy{bottom:62px}.mob.fonts #src{bottom:58px}.mob:not(.pl) #gt2{bottom:62px!important}.mob:not(.pl) #gh>div:not(#gt2){bottom:128px}.mob #g.m #gx{top:auto;bottom:8px;left:50%;transform:translateX(-50%)}.mob #g.m #gq{top:8px;max-height:calc(100vh - 60px);left:150px}.mob #gd{bottom:8px}}
 </style></head><body>
 <canvas id="v" tabindex="0" aria-label="Vista 3D del poble"></canvas><div id="lab"></div>
 <h1>El Pla de Santa Maria</h1>
@@ -34,7 +43,7 @@ label{display:flex;align-items:center;gap:7px}#hr{width:130px;accent-color:#e270
 <button id="cal" aria-pressed="true">Carrers</button>
 <select id="col" aria-label="Color dels edificis"><option value="0">Color real</option><option value="1">Antiguitat</option><option value="2">Plantes</option></select>
 <select id="go" aria-label="Vés a un lloc"><option value="">Vés a…</option></select>
-<button id="rei">Reinicia</button>
+<button id="rei">Reinicia</button><button id="fon" hidden aria-label="Fonts i crèdits">ⓘ</button>
 </div>
 <div id="src">Direcció General del Cadastre · LiDAR i ortofoto © ICGC (CC BY 4.0) · Relleu © IGN (CC BY 4.0) · Carrers © col·laboradors d'OpenStreetMap (ODbL) · Fotos de façanes: <a href="https://commons.wikimedia.org/wiki/Category:El_Pla_de_Santa_Maria">Enfo, Wikimedia Commons</a> (CC BY-SA 3.0, rectificades) · Av. de Gaudí: a partir de fotos de <a href="https://www.mapillary.com/app/?pKey=978762716629992">joostjakob, Mapillary</a> (CC BY-SA 4.0) · Persones: Microsoft Rocketbox (MIT) · Cotxes: K. Rotondo (CC0) · Veus: Festcat, UPC (CC BY-SA 3.0 ES)</div>
 <div id="ld"><span id="lt">Carregant el poble…</span><div><i id="lb"></i></div></div>

@@ -1,0 +1,1 @@
+{"name": "El Pla de Santa Maria en 3D", "short_name": "El Pla 3D", "lang": "ca", "start_url": "./index.html", "scope": "./", "display": "fullscreen", "background_color": "#3b4a3d", "theme_color": "#1d2420", "icons": [{"src": "ico.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

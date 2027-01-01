@@ -1,11 +1,12 @@
 // Vida del pueblo: coches y motos aparcados, tráfico, tractor y gente paseando.
 import * as THREE from 'three';
+import {decima,petit} from './mobil.js';
 import {glb,person,animal} from './people.js';
 import {VO} from './veus.js';
 import {cotxe,trencat} from './cotxes.js';
 export function makeWorld({scene,town,ground,solid,mob,place}){
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)},PAL=['#e9e9e6','#e9e9e6','#dcdcd9','#a9adb0','#8b9094','#54585c','#23262a','#1b1d20','#1f3354','#2b4a78','#8e1f22','#b9241f','#6d6a5e','#c9bfa4','#3b4a3c'],W={extra:[],ready:false,cars:[],mov:[],ped:[]};
-const TY=['v1','v2','v3','v4','v5','v6'],VT={v1:'h206',v2:'city',v3:'comp',v4:'fam',v5:'suv',v6:'furg'},prim=async k=>{if(VT[k])return cotxe(VT[k]).prims;const s=await glb(k);s.updateMatrixWorld(true);const o=[];s.traverse(m=>{if(m.isMesh)o.push([m.geometry.clone().applyMatrix4(m.matrixWorld),m.material])});return o};
+const TY=['v1','v2','v3','v4','v5','v6'],VT={v1:'h206',v2:'city',v3:'comp',v4:'fam',v5:'suv',v6:'furg'},prim=async k=>{if(VT[k]){const p=cotxe(VT[k]).prims;return mob?p.map(([g,m])=>{if(m.map?.image?.getContext)m.map.image=petit(m.map.image,1048576);return[decima(g,m.name=='pint'?.022:.05),m]}):p}const s=await glb(k);s.updateMatrixWorld(true);const o=[];s.traverse(m=>{if(m.isMesh)o.push([m.geometry.clone().applyMatrix4(m.matrixWorld),m.material])});return o};
 // ---------- Aparcados
 const P=[];{const a=town.pk||[];for(let i=0;i<a.length;i+=4)P.push({x:a[i]/100,z:-a[i+1]/100,a:Math.atan2(Math.cos(a[i+2]/100),-Math.sin(a[i+2]/100)),t:a[i+3]?6:Math.floor(rnd(i)*6),c:Math.floor(rnd(i+5)*PAL.length)})}
 // aparcamientos vistos en la ortofoto de 2025: Eurospar y pabellón
