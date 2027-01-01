@@ -11,6 +11,7 @@ import {makeWorld} from './world.js';
 import {equip} from './equip.js';
 import {facanes} from './facana.js';
 import {equip2} from './equip2.js';
+import {equip3} from './equip3.js';
 const $=i=>document.getElementById(i),mob=matchMedia('(pointer:coarse)').matches;
 // Ejes: x = este, y = altura, z = sur. Metros desde el centro del área (UTM 31N 357125, 4580575).
 const H=625;
@@ -96,7 +97,8 @@ far(terrain(i16(land.t1),201,4000,20,1,H,tx1,-.35));far(terrain(i16(land.t2),257
 
 // ---------- Calles: calzada, aceras de panot y bordillo elevado
 {const u8=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u},D=land.road,p=i16(D.p),an=u8(D.a),ty=u8(D.t),ix=new Uint32Array(u8(D.i).buffer),cb=i16(D.c),n=p.length/2,P=new Float32Array(n*3),K=new Float32Array(n*2);
- const UP=.13;for(let i=0;i<n;i++){const x=p[i*2]/50,z=-p[i*2+1]/50;P[i*3]=x;P[i*3+1]=ground(x,z)+.045+(ty[i]==6?.012:ty[i]==2||ty[i]==3?UP:0);P[i*3+2]=z;K[i*2]=ty[i];K[i*2+1]=an[i]*Math.PI/180}
+ const GX=[[-430,137.3],[-420,136.4],[-400,135],[-380,133.4],[-360,132],[-340,131.8],[-320,130.6],[-300,128],[-280,126.7],[-260,124.8],[-240,123.1],[-220,122.5],[-204,121.8]],GD=(x,n)=>{if(n<-440||n>-204)return false;let i=1;while(i<GX.length-1&&n>GX[i][0])i++;const[a,u]=GX[i-1],[b,v]=GX[i];return Math.abs(x-(u+(v-u)*(n-a)/(b-a)))<6.2};
+ const UP=.13;for(let i=0;i<n;i++){const x=p[i*2]/50,z=-p[i*2+1]/50;P[i*3]=x;P[i*3+1]=ground(x,z)+.045+(ty[i]==6?.012:ty[i]==2||ty[i]==3?UP:0);P[i*3+2]=z;K[i*2]=ty[i]==2&&GD(x,-z)?2.25:ty[i];K[i*2+1]=an[i]*Math.PI/180}
  for(let i=0;i<ix.length;i+=3){const a=ix[i],b=ix[i+1],c=ix[i+2];if((P[b*3]-P[a*3])*(P[c*3+2]-P[a*3+2])-(P[b*3+2]-P[a*3+2])*(P[c*3]-P[a*3])>0){ix[i+1]=c;ix[i+2]=b}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aK',new THREE.BufferAttribute(K,2));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();
  const m=new THREE.MeshStandardMaterial();m.onBeforeCompile=s=>{Object.assign(s.uniforms,{mC:MC,mN:MN,aoT:AO,night:U.night,gC:gstr[0],gM:gstr[1]});s.vertexShader='attribute vec2 aK;flat varying vec2 vK;varying vec3 vP,vT1,vB1;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vK=aK;vec2 cs=vec2(cos(aK.y),sin(aK.y));vT1=normalMatrix*vec3(cs.x,0.,-cs.y);vB1=normalMatrix*vec3(cs.y,0.,cs.x);');
@@ -106,6 +108,7 @@ vec2 cs=vec2(cos(vK.y),sin(vK.y)),w=vec2(vP.x,vP.z),q=vec2(dot(w,vec2(cs.x,-cs.y
 float st=smoothstep(.60,.80,ns(w*.55+20.)*.6+ns(w*2.3)*.4),cr=(1.-smoothstep(.0012,.0045,abs(ns(w*.23+5.)-.5+.05*(ns(w*2.6)-.5)+.012*(ns(w*13.)-.5))))*.0;
 if(ty<.5){gs(q/1.5,0.,1.);gc=pow(max(gc,vec3(0.)),vec3(1.25));b=vec3(.20,.192,.177)*(.80+.40*wn);float pa=smoothstep(.655,.665,ns(vec2(q.x*.085,q.y*.3)+4.));b=mix(b,vec3(.125,.122,.116),pa*.6);b*=1.-.42*cr*nr;b*=1.-.28*st;b=mix(b,b*vec3(1.35,1.25,1.1),smoothstep(.55,.8,ns(w*.09+30.))*.4);gk=1.25;gR=.88-.2*st-.12*pa;}
 else if(ty<1.5){gs(q/1.9,1.,1.);gc=pow(max(gc,vec3(0.)),vec3(1.8));b=vec3(.50,.465,.415)*(.80+.36*wn);float jt=abs(fract(q.x/4.)-.5)*4.;b*=1.-.45*smoothstep(1.98,1.992,jt);b*=1.-.30*st;b*=1.-.3*cr*nr;gk=.7;gR=.84-.12*st;}
+else if(ty>2.1&&ty<2.5){vec2 t2=vec2(q.x/.40,q.y/.20);t2.x+=.5*mod(floor(t2.y),2.);vec2 f2=abs(fract(t2)-.5),w2=fwidth(t2);gs(q/2.1,2.,0.);float j=max(smoothstep(.47-w2.x,.49+w2.x,f2.x),smoothstep(.45-w2.y,.48+w2.y,f2.y))*(1.-smoothstep(.5,1.4,max(w2.x,w2.y)));b=vec3(.55,.395,.305)*(.84+.28*wn)*(.82+.32*h1(floor(t2)));b*=1.-.45*j;b*=1.-.2*st;gc=mix(vec3(1.),gc,.45);gk=.5;gR=.8;}
 else if(ty<2.5){vec2 t2=q/.20,id=floor(t2),f2=abs(fract(t2)-.5),w2=fwidth(t2);gs(q/1.9,1.,1.);float h=h1(id+3.),jt=max(smoothstep(.455-w2.x,.48+w2.x,f2.x),smoothstep(.455-w2.y,.48+w2.y,f2.y))*(1.-smoothstep(.5,1.5,max(w2.x,w2.y)));vec2 f4=abs(fract(t2*2.)-.5);float dr=max(smoothstep(.42,.47,f4.x),smoothstep(.42,.47,f4.y))*(1.-smoothstep(.02,.05,max(fwidth(q.x),fwidth(q.y))));b=vec3(.50,.475,.43)*(.84+.26*wn)*(.90+.2*h);b*=1.-.38*jt-.16*dr;b*=1.-.22*st;gk=.5;gR=.82;}
 else if(ty<3.5){gs(q/1.7,7.,1.);b=vec3(.60,.575,.53)*(.86+.28*wn);float jt=abs(fract(q.x)-.5);b*=1.-.55*smoothstep(.484,.492,jt);gk=.9;gR=.72;}
 else if(ty<4.5){gs(q/1.9,1.,1.);b=vec3(.40,.385,.355)*(.70+.40*wn);float jt=abs(fract(q.x/.5)-.5)*.5;b*=1.-.4*smoothstep(.242,.246,jt);b*=1.-.3*st;gk=.8;}
@@ -296,7 +299,7 @@ if(town.tp){const A=town.tp,bT=town.img.g_brick;bT.wrapS=bT.wrapT=THREE.RepeatWr
  const c=new THREE.Color();inst(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),new THREE.MeshStandardMaterial({roughness:.5,metalness:.2}),bars.length,(o,i,I)=>{const b=bars[i];o.position.set(b[0],b[1],b[2]);o.rotation.y=b[6];o.scale.set(b[3],b[4],b[5]);I.setColorAt(i,c.set(MC2[b[7]]))})}
 equip({scene,town,ground,add,mob});
 if(town.op)facanes({scene,town,U,GN,hook,MC,MN,AO,atlas:town.img.atlas,stu:stu2,rub:rub2,solid,ground,mob});
-equip2({scene,town,ground,add,stu:stu2,rub:rub2,ash:ston2});
+equip3({scene,town,ground,add,stu:stu2,K:equip2({scene,town,ground,add,stu:stu2,rub:rub2,ash:ston2})});
 // Frontón curvo de la Assumpció, sobre el tramo central de la fachada
 {const p=town.ph.find(p=>p[0]=='ass'),[,ax,ay,bx,by,z0]=p,L=Math.hypot(bx-ax,by-ay),nx=(by-ay)/L,ny=-(bx-ax)/L,s=new THREE.Shape(),w=4.3,h=18.8;s.moveTo(-w,0);s.lineTo(w,0);s.lineTo(w,h-1.2);s.absarc(0,h-1.2,w,0,Math.PI,false);s.closePath();const o=new THREE.Path();o.absarc(0,h+.9,.45,0,7);s.holes.push(o);
  const g=uvm(new THREE.ExtrudeGeometry(s,{depth:.9,bevelEnabled:false}),4.4,2.7);add(g,ston2,(ax+bx)/2-nx*.85,z0,-((ay+by)/2-ny*.85),Math.atan2(nx,-ny))}
