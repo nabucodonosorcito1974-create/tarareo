@@ -27,3 +27,6 @@ Coches: Kayque Rotondo, CC0 (https://github.com/kayquer/rally-cars-low-poly-3d-m
 - Façanes: dibuixades a mà a partir de les fotos del Cadastre (consultades, no reproduïdes).
 - Textures de paret (arrebossats, formigó i maó): Poly Haven, CC0 (white_plaster_02 i large_red_bricks, de Rob Tuytel; clay_plaster, d'Amal Kumar; smooth_concrete_floor, de Dimitrios Savva), via fitout-assets.
 - Textures de maçoneria, teula, carreu, arrebossat escrostonat i asfalt (ia_*.webp): generades amb IA amb el compte de Suno de l'autor.
+
+- Cotxes: models de Mint (mint.gg), CC0, adaptats (emblemes esborrats), i K. Rotondo (CC0).
+- Ortofoto local: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0, modificada.
