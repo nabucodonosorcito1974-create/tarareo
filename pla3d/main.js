@@ -27,7 +27,7 @@ import {futbol} from './futbol.js';
 import {maragall} from './maragall.js';
 import {forn} from './forn.js';
 import {terra} from './terra.js';
-import {llegeix as llegeixF,prepara as preparaF,posa as posaF} from './foto.js';
+import {llegeix as llegeixF,prepara as preparaF,posa as posaF,aparta as apartaF} from './foto.js';
 import {coop} from './coop.js';
 import {cerralsa} from './cerralsa.js';
 import {reria3} from './reria3.js';
@@ -316,6 +316,7 @@ for(const[t,x,n,rr,hi]of town.sp){const g=ground(x,-n),z=-n,a=Math.PI/8,ap=Math.
     for(let i=0;i<8;i++){const q=i*Math.PI/4,d=R*ap+.02;if(S){const w=new THREE.Mesh(new THREE.ShapeGeometry((()=>{const s=new THREE.Shape();s.moveTo(-.55,0);s.lineTo(-.55,1.7);s.absarc(0,1.7,.55,Math.PI,0,true);s.lineTo(.55,0);return s})()),wood);w.position.set(x+Math.sin(q)*d,ev-3.3,z+Math.cos(q)*d);w.rotation.y=q;scene.add(w)}
       else{const w=add(new THREE.CircleGeometry(.52,20),dark,x+Math.sin(q)*d,ev-1.9,z+Math.cos(q)*d,q);w.scale.y=1.35;w.castShadow=false}}}}
 // ---------- Fachadas reales, a partir de fotografías libres
+const ABANS=new Set(scene.children);
 for(const[k,ax,ay,bx,by,z0,z1]of town.ph){const L=Math.hypot(bx-ax,by-ay),nx=(by-ay)/L,ny=-(bx-ax)/L,sg=1,e=/^p|ros/.test(k)?.06:.1,m=new THREE.MeshStandardMaterial({map:town.img[k],roughness:.95,alphaTest:.5,color:/marq|mitg|sap/.test(k)?new THREE.Color(.92,.94,1.02):new THREE.Color(1.25,1.23,1.18)});
   m.onBeforeCompile=s=>{s.uniforms.night=U.night;s.fragmentShader='uniform float night;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.6,.28)*night*.34*(1.-.6*vMapUv.y);')};
   const o=add(new THREE.PlaneGeometry(L,z1-z0),m,(ax+bx)/2+nx*e*sg,(z0+z1)/2,-((ay+by)/2+ny*e*sg),Math.atan2(nx,-ny));o.castShadow=false}
@@ -352,6 +353,7 @@ if(town.op)facanes({scene,town,U,GN,hook,MC,MN,AO,atlas:town.img.atlas,stu:stu2,
 const addT=(g,m,x,y,z,a=0)=>{const q=g.parameters;if(g.type=='BoxGeometry'&&q.width>.85&&q.depth<.55){const e=ground(x,z),b=y-q.height/2-e,t=y+q.height/2-e;if(b<1.25&&t>.62&&t<4){const nx=Math.sin(a),nz=Math.cos(a),W=q.width/2;let f=0;for(const k of[-.9,.9])for(const u of[-.7,0,.7])if(solid(x+nx*k+nz*W*u,z+nz*k-nx*W*u))f=1;if(!f)(town.xs||=[]).push([x-nz*W,z+nx*W,x+nz*W,z-nx*W,Math.max(1,t),2])}}return add(g,m,x,y,z,a)};
 town.pell=pell({U,GN});
 {const K2=equip2({scene,town,ground,add:addT,stu:stu2,rub:rub2,ash:ston2});const q3=equip3({scene,town,ground,add:addT,stu:stu2,K:K2});fabrica({scene,town,ground,add:addT,stu:stu2,K:{...K2,...q3}});pau({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});sindicat({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});reria({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});reria2({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});passeig({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});escola({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});forn({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});coop({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});reria3({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});cerralsa({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});maragall({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});futbol({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2})}
+if(town.foto)window.APT=apartaF(scene,town,town.foto,ABANS);
 tanques({scene,town,mob,ground});verd({scene,town,mob});
 // Frontón curvo de la Assumpció, sobre el tramo central de la fachada
 {const p=town.ph.find(p=>p[0]=='ass'),[,ax,ay,bx,by,z0]=p,L=Math.hypot(bx-ax,by-ay),nx=(by-ay)/L,ny=-(bx-ax)/L,s=new THREE.Shape(),w=4.3,h=18.8;s.moveTo(-w,0);s.lineTo(w,0);s.lineTo(w,h-1.2);s.absarc(0,h-1.2,w,0,Math.PI,false);s.closePath();const o=new THREE.Path();o.absarc(0,h+.9,.45,0,7);s.holes.push(o);
