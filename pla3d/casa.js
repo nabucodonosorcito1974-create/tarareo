@@ -1,7 +1,7 @@
 // Constructor de façanes en volum: capa amb obertures retallades, revestiment pintat, fusteria, balcons, reixes, cables i fanals.
 import * as THREE from 'three';
 export function obra({scene,town,ground,add,stu,rub,K}){const{M,on,uvb,tex,text,slab,pav}=K,R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
-const iron=M({color:0x232224,roughness:.55,metalness:.35}),vd=M({color:0x10161a,roughness:.1,metalness:.3}),blc=M({color:0xe2e0da,roughness:.5}),pvc=M({color:0xd6d2c6,roughness:.6}),gal=M({color:0x8d979c,roughness:.5,metalness:.4}),gran=M({color:0x9a9389,roughness:.95,normalMap:stu.normalMap}),
+const iron=M({color:0x232224,roughness:.55,metalness:.35}),vd=M({color:0x1a2329,roughness:.06,metalness:.55,envMapIntensity:1.5}),blc=M({color:0xe2e0da,roughness:.5}),pvc=M({color:0xd6d2c6,roughness:.6}),gal=M({color:0x8d979c,roughness:.5,metalness:.4}),gran=M({color:0x9a9389,roughness:.95,normalMap:stu.normalMap}),
  fus=(c,l=.35)=>M({map:tex(128,256,(x,W,H)=>{x.fillStyle=c;x.fillRect(0,0,W,H);for(let i=0;i<90;i++){x.fillStyle=`rgba(${R()>.5?'255,210,150':'20,8,0'},${R()*.13*l/.35})`;x.fillRect(R()*W,0,1+R()*3,H)}for(let i=0;i<5;i++){x.fillStyle='rgba(20,8,0,.22)';x.beginPath();x.ellipse(R()*W,R()*H,2+R()*3,5+R()*9,0,0,7);x.fill()}}),roughness:.62}),
  lam=(a,b,n,tr=0)=>M({map:tex(128,256,(x,W,H)=>{const k=H/n;for(let j=0;j<n;j++){const q=x.createLinearGradient(0,j*k,0,j*k+k);q.addColorStop(0,a);q.addColorStop(.7,a);q.addColorStop(1,b);x.fillStyle=q;x.fillRect(0,j*k,W,k+1)}if(tr)for(let i=0;i<tr;i++){x.fillStyle='rgba(60,45,25,.35)';x.fillRect((i+.5)*W/tr,0,2,H)}}),roughness:.8}),
  maons=(a,b)=>tex(256,256,(x,W,H)=>{x.fillStyle='#b9a68a';x.fillRect(0,0,W,H);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){x.fillStyle=R()<.5?a:b;x.globalAlpha=.75+R()*.25;x.fillRect(i*36+(j%2?18:0),j*16,33,13)}x.globalAlpha=1}),
@@ -15,7 +15,7 @@ const pedra=(x,x0,y0,w,h,cs,s=34)=>{for(let y=y0;y<y0+h;y+=s*.62)for(let X=x0-R(
 function casa(A,B,H,base,pinta,hs,o={}){const F=on(A,B),L=F.L,D=o.D??.2,c=F.at(L/2,0,1.1),g=ground(c[0],c[2])+.13,S=110,W=Math.round(L*S),Hh=Math.round((H+.5)*S),t=tex(W,Hh,x=>{x.fillStyle=base;x.fillRect(0,0,W,Hh);for(let i=0;i<W*Hh/60;i++){const v=R();x.fillStyle=`rgba(${v>.5?'255,248,232':'60,45,30'},${.05+R()*.05})`;x.fillRect(R()*W,R()*Hh,2,2)}pinta?.(x,S,(z)=>(H-z)*S,W,Hh)}),
  mt=M({map:t,roughness:.96,bumpMap:t,bumpScale:1.2}),sh=new THREE.Shape();sh.moveTo(0,-.5);sh.lineTo(L,-.5);sh.lineTo(L,H);sh.lineTo(0,H);sh.closePath();for(const h of hs){const q=new THREE.Path(),[a,b,d,e]=h;q.moveTo(a,d);if(h[4]){const r=(b-a)/2,k=h[4];q.lineTo(a,e-k);for(let i=0;i<=14;i++){const u=Math.PI*(1-i/14);q.lineTo((a+b)/2+Math.cos(u)*r,e-k+Math.sin(u)*k)}}else{q.lineTo(a,e);q.lineTo(b,e)}q.lineTo(b,d);q.closePath();sh.holes.push(q)}
  const G=new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false}),u=G.attributes.uv,p=G.attributes.position,n=G.attributes.normal;for(let i=0;i<u.count;i++)u.setXY(i,(p.getX(i)+(Math.abs(n.getZ(i))<.5?p.getZ(i)*.3:0))/L,(p.getY(i)+.5)/(H+.5));
- const m=new THREE.Mesh(G,mt);m.position.set(...F.at(0,g,.02));m.rotation.y=F.r;m.castShadow=m.receiveShadow=true;scene.add(m);
+ mt.userData.pY?.value.set(g,g+H,o.vell??.62);const m=new THREE.Mesh(G,mt);m.position.set(...F.at(0,g,.02));m.rotation.y=F.r;m.castShadow=m.receiveShadow=true;scene.add(m);
  const b=(s,w,z,h,d,of,mm)=>F.box(s,w,g+z+h/2,h,d,of,mm),cil=(s,z,h,r,of,mm)=>add(new THREE.CylinderGeometry(r,r,h,10),mm,...F.at(s,g+z+h/2,of),0),E=D+.02;
  const Q={F,L,g,b,cil,D,E,
   fons(a,c,d,e,mm=vd){b((a+c)/2,c-a+.02,d-.01,e-d+.02,.02,.035,mm)},

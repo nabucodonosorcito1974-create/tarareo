@@ -25,3 +25,4 @@ Coches: Kayque Rotondo, CC0 (https://github.com/kayquer/rally-cars-low-poly-3d-m
 
 - Veus en català: síntesi Festival Català de la UPC (CC BY-SA 3.0 ES), generades amb Piper.
 - Façanes: dibuixades a mà a partir de les fotos del Cadastre (consultades, no reproduïdes).
+- Textures de paret (arrebossats, formigó i maó): Poly Haven, CC0 (white_plaster_02 i large_red_bricks, de Rob Tuytel; clay_plaster, d'Amal Kumar; smooth_concrete_floor, de Dimitrios Savva), via fitout-assets.

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function equip2({scene,town,ground,add,stu,rub,ash}){
-const M=o=>new THREE.MeshStandardMaterial({roughness:.85,side:THREE.DoubleSide,...o}),rnd=i=>{const x=Math.sin(i*91.7+3.3)*43758.5453;return x-Math.floor(x)};
+const pl=town.pell||(m=>m),M=o=>pl(new THREE.MeshStandardMaterial({roughness:.85,side:THREE.DoubleSide,...o})),rnd=i=>{const x=Math.sin(i*91.7+3.3)*43758.5453;return x-Math.floor(x)};
 const on=(A,B)=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,nx=uy,ny=-ux,r=Math.atan2(nx,-ny);return{L,r,at:(s,z,o)=>[A[0]+ux*s+nx*o,z,-(A[1]+uy*s+ny*o)],box(s,w,z,h,d,o,m){return add(new THREE.BoxGeometry(w,h,d),m,...this.at(s,z,o),r)}}};
 const uvb=(w,h,d,su,sv)=>{const g=new THREE.BoxGeometry(w,h,d),u=g.attributes.uv,D=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let i=0;i<24;i++){const q=D[i>>2];u.setXY(i,u.getX(i)*q[0]/su,u.getY(i)*q[1]/sv)}return g};
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return t};

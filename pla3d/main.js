@@ -13,6 +13,7 @@ import {facanes} from './facana.js';
 import {equip2} from './equip2.js';
 import {equip3} from './equip3.js';
 import {verd} from './verd.js';
+import {pell} from './pell.js';
 import {sindicat} from './sindicat.js';
 import {reria} from './reria.js';
 import {reria2} from './reria2.js';
@@ -59,6 +60,21 @@ const GN=`
 uniform mediump sampler2DArray mC,mN;uniform sampler2D aoT;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+uniform sampler2D pA,pB,pC;
+float fb3(vec2 p){return ns(p)*.5+ns(p*2.13+3.1)*.3+ns(p*4.7+8.3)*.2;}
+float vora(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),c=i+g;vec2 o=g+vec2(h1(c),h1(c+17.3))-f;float d=dot(o,o);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+// pell fotogràfica: dos arrebossats i un formigó a escales diferents, girats perquè no es repeteixin
+vec3 pell(vec3 col,vec2 P,float k,inout vec2 nb){vec2 Q=mat2(.829,.559,-.559,.829)*P;vec3 a=texture2D(pB,P/2.1).rgb,b=texture2D(pB,Q/5.3+.37).rgb,c=texture2D(pA,P/1.35).rgb,d=texture2D(pA,Q/3.1+.2).rgb;
+ float l=a.r*.45+b.r*.55-.5,m=c.b*.5+d.b*.5-.5,gr=texture2D(pB,Q/7.7+.61).g*.6+a.g*.4;
+ col*=1.+k*(l*1.05+m*.6);col*=mix(vec3(1.),vec3(.70,.645,.575),smoothstep(.56,.24,gr)*.62*k);col=mix(col,vec3(dot(col,vec3(.33)))*vec3(1.12,1.1,1.05),smoothstep(.55,.8,b.r)*.28*k);
+ nb+=k*((c.xy*2.-1.)*.85+(d.xy*2.-1.)*.45+vec2(a.b-.5,0.)*.3);return col;}
+vec3 vellesa(vec3 col,vec2 P,float v,float dt,float vell,float pelat,inout vec2 nb){
+ float sol=fb3(P*.23),z2=fb3(P*.61+4.),g0=dot(col,vec3(.33));col=mix(col,mix(vec3(g0),col,.55)*1.14,smoothstep(.46,.72,sol)*.75*vell);col*=mix(vec3(1.),vec3(.86,.80,.72),smoothstep(.52,.78,z2)*.7*vell);
+ float rg=fb3(vec2(P.x*3.1,P.y*.16)),r2=ns(vec2(P.x*9.,P.y*.3+2.)),r3=ns(vec2(P.x*31.,P.y*.5));float lg=.5+2.6*ns(vec2(P.x*1.3,2.));col*=mix(vec3(1.),vec3(.58,.53,.47),smoothstep(.38,.72,rg*.6+r2*.28+r3*.12)*(1.-smoothstep(0.,lg,dt))*.85*vell);col*=mix(vec3(1.),vec3(.80,.76,.70),(1.-smoothstep(0.,.55,dt))*.6*vell);
+ float hh=.4+.95*fb3(vec2(P.x*.75,3.))+.2*ns(P*5.)+.07*ns(P*17.),hm=1.-smoothstep(hh-.2,hh+.05,v);col*=mix(vec3(1.),vec3(.69,.63,.55),hm*.75*vell);col=mix(col,vec3(.66,.63,.57),smoothstep(.11,.0,abs(v-hh))*.34*vell*ns(P*7.));
+ if(pelat>.01){float pl=fb3(P*.55+9.)*.70+ns(P*6.)*.14+texture2D(pB,P/1.7).g*.10+(1.-smoothstep(0.,2.2,v))*.12,th=mix(.88,.675,vell),pe=smoothstep(th-.005,th+.005,pl)*step(.45,vell)*pelat;if(pe>.01){vec3 t=texture2D(pB,P/1.1).rgb;vec3 mo=mix(vec3(.43,.36,.28),vec3(.56,.49,.40),ns(P*.8+4.))*(.45+1.1*t.g);col=mix(col,mo,pe);nb+=pe*(texture2D(pA,P/.8).xy*2.-1.)*1.6;}float ed=smoothstep(th-.028,th-.004,pl)*(1.-pe)*step(.45,vell)*pelat;col*=1.-.28*ed;float e2=smoothstep(.02,.0,abs(pl-th))*pelat;nb+=vec2(0.,e2*.5*step(.45,vell));}
+ // esquerdes fines i trencades, només en algunes zones
+ vec2 cq=P*vec2(.5,.33)+(vec2(ns(P*7.),ns(P*7.+5.))-.5)*.085+(vec2(ns(P*23.),ns(P*23.+9.))-.5)*.03;float cz=smoothstep(.56,.70,fb3(P*.27+21.))*smoothstep(.25,.5,vell),fw=max(length(fwidth(P))*.5,.0012),wd=.0011+.0026*ns(P*2.3),cr=(1.-smoothstep(wd,wd+fw,vora(cq)))*cz*min(1.,wd*1.6/fw+.12);col*=1.-.6*cr;nb+=vec2(.4,-.4)*cr;return col;}
 vec3 gN;float gR,gA;vec3 gT,gB;
 vec3 tn(vec3 q){vec3 t=texture(mN,q).xyz;gA*=mix(1.,t.z,.6);vec2 n=(t.xy*2.-1.)*(q.z>1.5&&q.z<3.5?.55:q.z>.5&&q.z<1.5?.22:.85);return vec3(n,sqrt(max(.05,1.-dot(n,n))));}
 `;
@@ -172,15 +188,15 @@ town.b.forEach((b,bi)=>{
   }});
 const occD=ox.getImageData(0,0,1250,1250).data,solid=(x,z)=>{const i=Math.floor(x+H),j=Math.floor(z+H);return i>=0&&j>=0&&i<1250&&j<1250&&occD[(j*1250+i)*4+3]>120};
 const fa=(a,n)=>new THREE.BufferAttribute(new Float32Array(a),n);
-const wg=new THREE.BufferGeometry();wg.setAttribute('position',fa(W.p,3));wg.setAttribute('normal',fa(W.n,3));wg.setAttribute('aA',fa(W.a,4));wg.setAttribute('aD',fa(W.d,4));wg.setAttribute('aM',fa(W.m,4));wg.setAttribute('color',fa(W.c,3));
+const wg=new THREE.BufferGeometry();wg.setAttribute('position',fa(W.p,3));wg.setAttribute('normal',fa(W.n,3));wg.setAttribute('aA',fa(W.a,4));wg.setAttribute('aD',fa(W.d,4));wg.setAttribute('aM',fa(W.m,4));wg.setAttribute('color',fa(W.c,3));wg.setAttribute('aV',fa(W.id.map(i=>town.b[i].y||1950),1));
 const rg=new THREE.BufferGeometry();for(const[k,a,n]of[['position',Q.p,3],['normal',Q.n,3],['aU',Q.u,2],['aT',Q.t,3],['aB',Q.b,3],['color',Q.c,3],['aL',Q.l,1]])rg.setAttribute(k,fa(a,n));
 for(const[g,o]of[[wg,W],[rg,Q]]){const ib=new THREE.InterleavedBuffer(new Float32Array(o.k),6);g.setAttribute('aY',new THREE.InterleavedBufferAttribute(ib,3,0));g.setAttribute('aF',new THREE.InterleavedBufferAttribute(ib,3,3));g.setAttribute('aI',fa(o.id,1))}
 const VS='attribute vec3 aY,aF;attribute float aI;varying vec3 vK,vP;varying float vS;varying vec3 vT1,vB1;uniform float mode,sel;\n',VM='#include <begin_vertex>\nvK=mode<1.5?aY:aF;vS=abs(aI-sel)<.5?1.:0.;vP=position;\n';
-U.mC=MC;U.mN=MN;U.aoT=AO;U.sunW={value:new THREE.Vector3(0,1,0)};
+{const L=k=>{const t=new THREE.TextureLoader().load('pell_'+k+'.webp',()=>{dirty=true});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=mob?4:16;return{value:t}};U.pA=L('a');U.pB=L('b');U.pC=L('c')}U.mC=MC;U.mN=MN;U.aoT=AO;U.sunW={value:new THREE.Vector3(0,1,0)};
 const wm=new THREE.MeshStandardMaterial({vertexColors:true});
 wm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-  s.vertexShader=VS+'attribute vec4 aA,aD,aM;varying vec2 vA;flat varying vec4 vD,vM;flat varying vec2 vE;varying vec3 vN1,vSn;uniform vec3 sunW;\n'+s.vertexShader.replace('#include <begin_vertex>',VM+'vA=aA.xy;vE=aA.zw;vD=aD;vM=aM;vec3 t0=vec3(normal.z,0.,-normal.x);vT1=normalMatrix*t0;vB1=normalMatrix*vec3(0.,1.,0.);vN1=normalMatrix*normal;vSn=vec3(dot(sunW,t0),sunW.y,dot(sunW,normal));');
-  s.fragmentShader=`uniform float mode,night;varying vec3 vK,vP;varying float vS;varying vec2 vA;flat varying vec4 vD,vM;flat varying vec2 vE;varying vec3 vT1,vB1,vN1,vSn;vec3 glow;float gM;`+GN+`
+  s.vertexShader=VS+'attribute float aV;flat varying float vY;attribute vec4 aA,aD,aM;varying vec2 vA;flat varying vec4 vD,vM;flat varying vec2 vE;varying vec3 vN1,vSn;uniform vec3 sunW;\n'+s.vertexShader.replace('#include <begin_vertex>',VM+'vY=aV;vA=aA.xy;vE=aA.zw;vD=aD;vM=aM;vec3 t0=vec3(normal.z,0.,-normal.x);vT1=normalMatrix*t0;vB1=normalMatrix*vec3(0.,1.,0.);vN1=normalMatrix*normal;vSn=vec3(dot(sunW,t0),sunW.y,dot(sunW,normal));');
+  s.fragmentShader=`uniform float mode,night;flat varying float vY;varying vec3 vK,vP;varying float vS;varying vec2 vA;flat varying vec4 vD,vM;flat varying vec2 vE;varying vec3 vT1,vB1,vN1,vSn;vec3 glow;float gM;`+GN+`
 float bx(vec2 p,vec2 c,vec2 h,vec2 w){vec2 d=abs(p-c)-h;vec2 k=1.-smoothstep(-w,w,d);return k.x*k.y;}
 bool bit(float m,float c){return c<20.&&mod(floor(m/exp2(c)),2.)>.5;}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -194,6 +210,8 @@ if(lay<1.5){col*=.9+.2*ns(p*.45+o*9.);float peel=smoothstep(.72,.78,ns(p*.9+o*5.
 bool md=ty>.1&&ty<.3;float streak=ns(vec2(u*5.+o.x*9.,v*.35))*ns(vec2(u*17.,v*.8+o.y));col*=1.-.11*streak*smoothstep(-.2,1.,(v-E*.35)/max(E*.65,1.));
 col*=mix(.82,1.,smoothstep(0.,.9+.5*ns(vec2(u*1.7,o.x)),v));
 if(ty<3.5&&ty!=1.&&ty!=2.&&lay<1.5&&vD.x<.1&&vD.y>.3){float z=1.-smoothstep(-w.y,w.y,v-.62);col=mix(col,(vD.y>.62?vec3(.36,.33,.29)*texture(mC,vec3(p/2.6,2.)).rgb*2.38:(vD.y>.45?base*vec3(.62,.5,.42):vec3(dot(base,vec3(.33)))*vec3(.62,.6,.57))*texture(mC,q0).rgb*2.38),z*.92);}
+float vell=clamp((1990.-vY)/90.,.18,1.)*(.55+.75*h1(vec2(vD.y*91.,4.)));if(mode<.5){vec2 P=p+o*11.,nb=vec2(0.);if(lay>3.5){vec3 br=texture2D(pC,P/1.25).rgb*2.,b2=texture2D(pC,P/1.25+vec2(.37,.5)).rgb*2.;br=mix(br,b2,smoothstep(.45,.55,fb3(P*.5)));col=base*br*1.05;}else col=pell(col,P,lay<1.5?1.:.45,nb);col=vellesa(col,P,v,E-v,vell,lay<1.5?1.:0.,nb);gN=normalize(vec3(gN.xy*.6+nb*.55,gN.z));
+ gR=mix(.90,.98,vell);}
 if(mode>.5)col=vK*(.75+.25*texture(mC,q0).g*2.38);
 vec2 a2=vec2((vP.x+625.)/1250.,(625.-vP.z)/1250.)+vec2(dot(vec3(1,0,0),vec3(0)),0.);vec3 ao=texture2D(aoT,a2).rgb;float Hh=max(3.,ao.g*25.);gA*=mix(ao.r*.8+.2,1.,smoothstep(0.,1.1,v/Hh))*(.6+.4*smoothstep(0.,1.1,E-v+.25));
 float nf=max(1.,floor(E/3.05+.35)),fh=E/nf,k=floor(v/fh),fy=v-k*fh;
@@ -205,7 +223,7 @@ if(ty<.5||(ty>2.5&&ty<3.5)){ if(L>1.7&&v>0.&&k<nf&&k*fh+.6>vD.x){
   if(on&&ce.y+hs.y<fh-.1&&hs.x*2.+.2<cw){float wi=bx(q,ce,hs,w),fm=bx(q,ce,hs+vec2(.13,.13),w);
    vec3 fc=mode>.5?col*1.1:mix(vec3(.62,.57,.49),vec3(.8,.78,.73),step(.5,vD.y))*texture(mC,vec3(p/3.,1.)).rgb*2.38;
    if(!md&&(vD.y>.4||kind==1.))col=mix(col,fc,fm);
-   float sill=bx(q,vec2(0,ce.y-hs.y-.05),vec2(hs.x+.16,.05),w)*step(kind,.5);col=mix(col,fc*1.05,sill);col*=1.-.38*bx(q,vec2(0,ce.y-hs.y-.17),vec2(hs.x+.14,.06),w+.03)*step(kind,.5);
+   float sill=bx(q,vec2(0,ce.y-hs.y-.05),vec2(hs.x+.16,.05),w)*step(kind,.5);col=mix(col,fc*1.05,sill);col*=1.-.38*bx(q,vec2(0,ce.y-hs.y-.17),vec2(hs.x+.14,.06),w+.03)*step(kind,.5);{float dy=ce.y-hs.y-.1-q.y,sx=abs(q.x);float sg=step(0.,dy)*(1.-smoothstep(.2,1.3+.6*rr,dy))*(1.-smoothstep(hs.x+.02,hs.x+.2,sx))*(.35+.65*smoothstep(hs.x-.28,hs.x+.06,sx))*(.45+.55*ns(vec2(q.x*13.+rr*40.,q.y*.7)));if(mode<.5)col*=mix(vec3(1.),vec3(.62,.57,.50),sg*.8*vell*step(kind,.5));}
    if(wi>.01){ // hueco con profundidad real: se proyecta la mirada hasta el plano de la carpintería
     vec3 V=normalize(vViewPosition),tv=vec3(dot(V,gT),dot(V,gB),max(dot(V,NN),.12));float dp=.2;vec2 g=q-ce-tv.xy/tv.z*dp;vec2 ov=abs(g)-hs;vec3 g3;vec3 sh=vD.y<.25?vec3(.10,.19,.13):vD.y<.5?vec3(.24,.13,.07):vD.y<.75?vec3(.42,.40,.36):vec3(.17,.20,.23);
     float sun=1.;if(vSn.z>.05){vec2 sg=g+vSn.xy/vSn.z*dp;vec2 so=smoothstep(-.02,.02,hs-abs(sg));sun=mix(.3,1.,so.x*so.y);}
@@ -229,6 +247,7 @@ rm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VS+'attribute 
   s.fragmentShader='uniform float mode;varying vec3 vK,vP;varying float vS;varying vec3 vT1,vB1;varying vec2 vU;flat varying float vL;'+GN+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 gA=1.;gR=vL>3.5&&vL<4.5?.6:.88;gT=normalize(vT1);gB=normalize(vB1);vec3 q=vL<.5?vec3(vU/vec2(1.84,2.1),0.):vL<4.5?vec3(vU/vec2(2.1,3.),4.):vec3(vU/1.68,5.);vec3 t=texture(mC,q).rgb*2.38;t=mix(t,vec3(dot(t,vec3(.5,.35,.15)))*vec3(1.03,1.,.95),.6);gN=tn(q);
 vec3 c=diffuseColor.rgb*t;c*=.8+.24*ns(vP.xz*.55)+.18*ns(vP.xz*2.3);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.02,1.,.9)*1.1,.55*smoothstep(.55,.85,ns(vP.xz*.8+7.)*.65+ns(vP.xz*3.)*.35));
+if(vL<.5){float m1=ns(vP.xz*.35+3.)*.6+ns(vP.xz*1.7)*.4;c*=mix(vec3(1.),vec3(.58,.57,.5),smoothstep(.5,.78,m1)*.6);c=mix(c,vec3(.17,.17,.08)*(.7+.6*ns(vP.xz*9.)),smoothstep(.64,.8,ns(vP.xz*.9+30.)*.55+ns(vP.xz*5.)*.45)*.55);float tl=h1(floor(vU/vec2(.23,.42))+.5);c*=.84+.32*tl;if(tl>.965)c*=vec3(1.3,1.05,.85);}
 if(mode>.5)c=vK*(.6+.4*dot(t,vec3(.33)));diffuseColor.rgb=mix(c,vec3(1.,.45,.12),vS*.55);`);hook(s)};
 const PRE=[...scene.children];const walls=new THREE.Mesh(wg,wm),roofs=new THREE.Mesh(rg,rm);
 const xg=new THREE.BufferGeometry();xg.setAttribute('position',fa(X.p,3));xg.setAttribute('normal',fa(X.n,3));xg.setAttribute('color',fa(X.c,3));const trim=new THREE.Mesh(xg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide}));
@@ -308,6 +327,7 @@ equip({scene,town,ground,add,mob});
 if(town.op)facanes({scene,town,U,GN,hook,MC,MN,AO,atlas:town.img.atlas,stu:stu2,rub:rub2,solid,ground,mob});
 // baranes, tanques i murs modelats a mà: qualsevol travesser llarg i prim a l'alçada del cos fa de barrera
 const addT=(g,m,x,y,z,a=0)=>{const q=g.parameters;if(g.type=='BoxGeometry'&&q.width>.85&&q.depth<.55){const e=ground(x,z),b=y-q.height/2-e,t=y+q.height/2-e;if(b<1.25&&t>.62&&t<4){const nx=Math.sin(a),nz=Math.cos(a),W=q.width/2;let f=0;for(const k of[-.9,.9])for(const u of[-.7,0,.7])if(solid(x+nx*k+nz*W*u,z+nz*k-nx*W*u))f=1;if(!f)(town.xs||=[]).push([x-nz*W,z+nx*W,x+nz*W,z-nx*W,Math.max(1,t),2])}}return add(g,m,x,y,z,a)};
+town.pell=pell({U,GN});
 {const K2=equip2({scene,town,ground,add:addT,stu:stu2,rub:rub2,ash:ston2});const q3=equip3({scene,town,ground,add:addT,stu:stu2,K:K2});fabrica({scene,town,ground,add:addT,stu:stu2,K:{...K2,...q3}});pau({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});sindicat({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});reria({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2});reria2({scene,town,ground,add:addT,stu:stu2,rub:rub2,K:K2})}
 verd({scene,town,mob});
 // Frontón curvo de la Assumpció, sobre el tramo central de la fachada
