@@ -21,7 +21,7 @@ Texturas de suelo, revoco y mampostería (`gnd.jpg` y parte de `mat_c.jpg` y `ma
 Fachadas casa por casa: carrer Joan Maragall, carrer de la Mercè (pares) y tramo norte del carrer Major, dibujadas a mano por observación. Límites de parcela y tapias: Dirección General del Catastro (INSPIRE).
 
 Personas y animales: Microsoft Rocketbox Avatar Library, © 2020 Microsoft, licencia MIT (https://github.com/microsoft/Microsoft-Rocketbox), simplificados.
-Coches: Kayque Rotondo, CC0 (https://github.com/kayquer/rally-cars-low-poly-3d-models). Tractor: mismo autor, CC0. Moto, pabellón y supermercado: modelado propio.
+Coches: Kayque Rotondo, CC0 (https://github.com/kayquer/rally-cars-low-poly-3d-models). Tractor: "Red Farm Tractor", de Mint (mint.gg), CC0, adaptado. Moto, pabellón y supermercado: modelado propio.
 
 - Veus en català: síntesi Festival Català de la UPC (CC BY-SA 3.0 ES), generades amb Piper.
 - Façanes: dibuixades a mà a partir de les fotos del Cadastre (consultades, no reproduïdes).
