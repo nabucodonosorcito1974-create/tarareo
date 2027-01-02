@@ -28,7 +28,7 @@ Coches: Kayque Rotondo, CC0 (https://github.com/kayquer/rally-cars-low-poly-3d-m
 - Textures de paret (arrebossats, formigó i maó): Poly Haven, CC0 (white_plaster_02 i large_red_bricks, de Rob Tuytel; clay_plaster, d'Amal Kumar; smooth_concrete_floor, de Dimitrios Savva), via fitout-assets.
 - Textures de maçoneria, teula, carreu, arrebossat escrostonat i asfalt (ia_*.webp): generades amb IA amb el compte de Suno de l'autor.
 
-- Cotxes: models de Mint (mint.gg), CC0, adaptats (emblemes esborrats), i K. Rotondo (CC0).
+- Cotxes: 11 models de Mint (mint.gg), CC0, adaptats (emblemes esborrats), i K. Rotondo (CC0).
 - Ortofoto local: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0, modificada.
 - Façanes (`fo*.webp`, `foto.json`): panoràmiques de 3D Carrers, © Institut Cartogràfic i Geològic de Catalunya (ICGC), https://visors.icgc.cat/catalunya-digital/carrers-3d/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.ca). Retallades, redreçades i amb el color corregit. L'ICGC en va confirmar per escrit la llicència i la publicació sense afany de lucre citant-ne l'origen.
 - Armes de foc (`ar_*.glb`: pistola, revolver, escopeta, subfusell, fusell, precisio, metralladora, granades, rpg): "Arsenal", de Sint 3D (https://github.com/inhabitants/sint-3d), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificades: malla simplificada i textures reduïdes.
