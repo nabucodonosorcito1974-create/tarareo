@@ -1,5 +1,6 @@
 // Agafar cotxes, motos i vehicles en marxa, i conduir-los: model de bicicleta amb adherència lateral, fre de mà i xocs.
 import * as THREE from 'three';
+import {segueix} from './tractor.js';
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function conduir({A,scene,pos,solid,wall,hit,ground,so,DE,actor}){
 const W=A.world,F={};let V=null,idle=9,cam0=0;const fug=[],q2=new THREE.Quaternion(),eu=new THREE.Euler(),Z=new THREE.Vector3();
@@ -10,7 +11,7 @@ F.prop=()=>{let b=null,bd=9;for(const p of W.cars){if((p.dm||0)>=5)continue;cons
  for(const m of W.mov)if(m.ok&&m.g.visible){const d=Math.hypot(m.g.position.x-pos.x,m.g.position.z-pos.z);if(d<3.9&&d-2<bd){bd=d-2;b={m}}}return b};
 const COT=()=>['m13','f04','m11','f09'][Math.random()*4|0];
 F.puja=b=>{let p=b.p,g,wh=[],r0=.31,E={L:b.moto?2:4.1,W:b.moto?.4:.9,ax:b.moto?1.35:2.5,v:b.moto?40:37,ac:b.moto?8.5:6.2};const robat=!!b.m;
- if(b.m){const m=b.m;if(m.cond){m.cond.visible=false}const x=m.g.position.x,z=m.g.position.z,a=m.a,i=W.mov.indexOf(m);if(m.t!==undefined){p=W.posa(x,z,a,m.t,m.c);m.s=Math.random()*m.r.L;m.jump=1;m.v=0;m.g.visible=false}else{W.mov.splice(i,1);g=m.g;p={x,z,a,t:9,g,mo:m};E={L:4.4,W:1.25,ax:2.3,v:11,ac:2.6}}
+ if(b.m){const m=b.m;if(m.cond){m.cond.visible=false}const x=m.g.position.x,z=m.g.position.z,a=m.a,i=W.mov.indexOf(m);if(m.t!==undefined){p=W.posa(x,z,a,m.t,m.c);m.s=Math.random()*m.r.L;m.jump=1;m.v=0;m.g.visible=false}else{W.mov.splice(i,1);g=m.g;p={x,z,a,t:9,g,mo:m,rem:m.rem};E={L:4.4,W:1.25,ax:2.3,v:11,ac:2.6}}
   // el conductor surt corrent
   const d=actor(COT());d.g.position.set(x+Math.cos(a)*1.7,ground(x,z)+.07,z-Math.sin(a)*1.7);fug.push({d,a:a+Math.PI/2+.5,t:0})}
  if(b.e){p=b.e;g=p.g;E={L:4.4,W:1.25,ax:2.3,v:11,ac:2.6};W.extra.splice(W.extra.indexOf(p),1)}if(!g){const m=W.own(p);if(!m)return false;g=m.g;wh=m.wh||[];r0=m.E?.r||.31}p.drv=1;
@@ -29,8 +30,9 @@ F.tick=(dt,f,t,fre)=>{for(const q of[...fug]){if(q.ko){fug.splice(fug.indexOf(q)
    // rellisca si el cop és de costat; rebot si és de cara
    const fr=Math.abs(x.k[2])>E.L*.4?1:.4;u*=-.22*fr+(1-fr)*.8;V.vx=Math.sin(V.a)*u;V.vz=Math.cos(V.a)*u;const lx=Math.sin(V.a)*x.k[2]+Math.cos(V.a)*x.k[3],lz=Math.cos(V.a)*x.k[2]-Math.sin(V.a)*x.k[3],l=Math.hypot(lx,lz)||1,nx=V.x-lx/l*.05,nz=V.z-lz/l*.05;if(!solid(nx,nz)){V.x=nx;V.z=nz}V.a=ang(V.a+x.k[3]*Math.sign(x.k[2])*-.02)}
   else{V.x=X;V.z=Zz}V.u=u}
- V.xoc-=dt;const p=V.p;p.x=V.x;p.z=V.z;p.a=V.a;const o=W.seat(V.x,V.z,V.a,{}),ac=(V.u-(V.u0??V.u))/Math.max(.004,dt);V.u0=V.u;V.pt+=(cl(-ac*.006,-.055,.055)-V.pt)*Math.min(1,dt*6);const la=V.moto?cl(-(V.yr||0)*V.u*.06,-.62,.62):cl((V.yr||0)*V.u*.009,-.075,.075);V.rl+=(la-V.rl)*Math.min(1,dt*6);V.y+=(o.y-V.y)*Math.min(1,dt*16);V.q.slerp(o.q,Math.min(1,dt*14));if(!p.fx){V.g.position.set(V.x,V.y,V.z);V.g.quaternion.copy(V.q).multiply(q2.setFromEuler(eu.set(V.pt,0,V.rl)))}p.y=V.y;p.q=V.q;V.g.visible=true;
- V.g.userData.roda?.(V.u*dt,-V.st);V.g.userData.posa?.(V,Math.max(0,f));if(V.cab)V.cab.userData.posa(V,Math.max(0,f));
+ V.xoc-=dt;const p=V.p;p.x=V.x;p.z=V.z;p.a=V.a;const o=W.seat(V.x,V.z,V.a,{}),ac=(V.u-(V.u0??V.u))/Math.max(.004,dt);V.u0=V.u;V.pt+=(cl(-ac*.006,-.055,.055)-V.pt)*Math.min(1,dt*6);const la=V.moto?cl((V.yr||0)*V.u*.075,-.72,.72):cl(-(V.yr||0)*V.u*.009,-.075,.075);V.rl+=(la-V.rl)*Math.min(1,dt*6);
+ {const gv=(o.y-(V.gy??o.y))/Math.max(.004,dt);V.gy=o.y;if(!V.air){const ve=V.vy??0;if(Math.abs(V.u)>6&&ve>.5&&gv<ve-9.8*dt-1.1){V.air=true;V.vy=Math.min(5,ve)}else{V.vy=ve+(cl(gv,-6,6)-ve)*Math.min(1,dt*12);V.y+=(o.y-V.y)*Math.min(1,dt*16);V.q.slerp(o.q,Math.min(1,dt*14))}}else{V.vy-=9.8*dt;V.y+=V.vy*dt;if(V.y<=o.y){V.y=o.y;V.air=false;if(V.vy<-2){so.xoc(Math.min(.8,-V.vy*.09));A.xoc?.(-V.vy*1.5);V.pt+=.05}V.vy=0}}}if(!p.fx){V.g.position.set(V.x,V.y,V.z);V.g.quaternion.copy(V.q).multiply(q2.setFromEuler(eu.set(V.pt,0,V.rl)))}p.y=V.y;p.q=V.q;V.g.visible=true;
+ if(V.p.rem)segueix(V.p.rem,V,W,dt);V.g.userData.roda?.(V.u*dt,-V.st);V.g.userData.posa?.(V,Math.max(0,f));if(V.cab)V.cab.userData.posa(V,Math.max(0,f));
  for(const w of V.wh){w.rotation.order='YXZ';w.rotation.x+=V.u*dt/V.r0;if(w.position.z>0)w.rotation.y=-V.st}
  // fum de goma quan derrapa
  if((Math.abs(V.w||0)>2.4||fre&&Math.abs(V.u)>6)&&Math.random()<dt*30)A.fum?.(V.x-Math.sin(V.a)*1.3+(Math.random()-.5)*1.4,ground(V.x,V.z)+.15,V.z-Math.cos(V.a)*1.3+(Math.random()-.5)*1.4);
