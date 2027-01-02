@@ -1,6 +1,7 @@
 // Armeria del Pla: façana i interior amb tres seccions (camp, bricolatge i armes)
 import * as THREE from 'three';
-import {EI,geo,matE,obra} from './eines.js';
+import {EI,matE,obra} from './eines.js';
+import {arma3d} from './arsenal.js';
 export function armeria({scene,ground}){
 const C=[-175.55,227.585],th=2.449,cs=Math.cos(th),sn=Math.sin(th),W=(u,v)=>[C[0]+u*cs+v*sn,C[1]-u*sn+v*cs],L=(x,z)=>{const a=x-C[0],b=z-C[1];return[a*cs-b*sn,a*sn+b*cs]};
 const d0=W(-12,0),y=ground(d0[0],d0[1])+.16,G=new THREE.Group(),Ex=new THREE.Group();for(const g of[G,Ex]){g.position.set(C[0],y,C[1]);g.rotation.y=th;scene.add(g)}G.visible=false;
@@ -20,11 +21,11 @@ const H=4.5,A=10.7,B=5.85;{const f=M('#ffffff',{map:tex(512,512,(x,w,h)=>{x.fill
  pl(3.4,2.6,new THREE.MeshBasicMaterial({color:0xdfeaf0}),-A+.03,1.3,0,Math.PI/2);for(const z of[-1.7,-.85,0,.85,1.7])bx(.08,2.6,.07,-A+.06,1.3,z,M('#22262a'));pl(1.2,.3,cart('SORTIDA',1.2,.3,'#1f7a3d','#ffffff'),-A+.06,2.85,0,Math.PI/2)}
 for(const[t,x,w,bg,fg]of[['EINES DEL CAMP',-7,4.6,'#4b6b2c','#fff7d8'],['BRICOLATGE',.2,4.2,'#1b1b1b','#f5c02b'],['ARMES DE FOC',7.2,4.6,'#7c1d18','#ffffff']])for(const s of[-1,1])pl(w,.62,cart(t,w,.62,bg,fg,130),x,3.75,s*(B-.05),s>0?Math.PI:0);pl(5.2,.62,cart('ARTILLERIA PESADA',5.2,.62,'#7c1d18','#ffffff',130),A-.05,3.75,-.6,-Math.PI/2);
 // ---------- Gènere amb el qual es pot interactuar
-const ma=lum(matE.clone(),.55),IT=[],F=[],posa=(k,x,Y,z,ry,vert,px,pz)=>{const g=new THREE.Group(),m=new THREE.Mesh(geo(k),ma);if(vert)m.rotation.x=Math.PI/2;m.scale.setScalar(1.2);g.add(m);g.position.set(x,Y,z);g.rotation.y=ry;G.add(g);const[wx,wz]=W(px,pz);IT.push({k,x:wx,z:wz,g});return g};
+const ma=lum(matE.clone(),.55),IT=[],F=[],posa=(k,x,Y,z,ry,vert,px,pz)=>{const g=new THREE.Group(),m=arma3d(k,.42);if(vert)m.rotation.x=Math.PI/2;m.scale.setScalar(1.12);g.add(m);g.position.set(x,Y,z);g.rotation.y=ry;G.add(g);const[wx,wz]=W(px,pz);IT.push({k,x:wx,z:wz,g});return g};
 const preu=(k,x,Y,z,r)=>pl(.86,.17,cart(EI[k].n,.86,.17,'#f7f4ea','#1c1e20',330,'700 $px "Segoe UI",sans-serif'),x,Y,z,r);
-['aixada','forca','pala','dalla','destral','motosega'].forEach((k,i)=>{const x=-9.7+i*1.16,t=k=='motosega';posa(k,x,t?1.5:k=='destral'?1.35:1.05,-B+.2,t?Math.PI/2:0,!t,x,-B+1.1);preu(k,x,.72,-B+.03,0)});
-['maca','demolidor','radial','trepant','serra','claus'].forEach((k,i)=>{const x=-2.6+i*1.14,v=k=='maca'||k=='demolidor';posa(k,x,v?1.3:1.5,-B+.22,v?0:Math.PI/2,v,x,-B+1.1);preu(k,x,.95,-B+.03,0)});
-['escopeta','subfusell','fusell','precisio','metralladora'].forEach((k,i)=>{const x=4.5+i*1.36;posa(k,x-.25,1.55,-B+.16,-Math.PI/2,false,x,-B+1.1);preu(k,x,1.1,-B+.03,0);for(const q of[2.15,2.7]){const m=new THREE.Mesh(geo(i%2==(q>2.5)?'fusell':'escopeta'),ma);m.position.set(x-.25,q,-B+.14);m.rotation.y=-Math.PI/2;G.add(m)}});
+['aixada','forca','pala','dalla','destral','motosega'].forEach((k,i)=>{const x=-9.7+i*1.16,t=k=='motosega';posa(k,x,t?1.5:k=='destral'?1.35:1.05,-B+.2,t?Math.PI/2:0,!t,x,-B+1.1);preu(k,x,t?1.05:.34,-B+.03,0)});
+['maca','demolidor','radial','trepant','serra','claus'].forEach((k,i)=>{const x=-2.6+i*1.14,v=k=='maca'||k=='demolidor';posa(k,x,v?1.3:1.5,-B+.22,v?0:Math.PI/2,v,x,-B+1.1);preu(k,x,v?.42:1.05,-B+.03,0)});
+['escopeta','subfusell','fusell','precisio','metralladora'].forEach((k,i)=>{const x=4.5+i*1.36;posa(k,x-.25,1.55,-B+.16,-Math.PI/2,false,x,-B+1.1);preu(k,x,1.1,-B+.03,0);for(const q of[2.15,2.7]){const m=arma3d(i%2==(q>2.5)?'fusell':i==3?'precisio':'escopeta',.42);m.position.set(x-.25,q,-B+.14);m.rotation.y=-Math.PI/2;G.add(m)}});
 ['granades','rpg','bazooka','javelin'].forEach((k,i)=>{const z=-4.3+i*2.25;posa(k,A-.24,1.6,z,0,false,A-1.15,z);preu(k,A-.03,1.05,z,-Math.PI/2);for(const q of[-.35,.35])bx(.2,.03,.05,A-.12,1.52,z+q,M('#16181a'))});
 // taulell de vidre amb pistoles
 {const gl=new THREE.MeshStandardMaterial({color:0xbfd6dc,transparent:true,opacity:.22,roughness:.05}),w=M('#5a4028');bx(4.6,.7,.7,6.3,.35,3.1,w);bx(4.6,.34,.7,6.3,.87,3.1,gl);bx(4.66,.04,.76,6.3,1.06,3.1,gl);bx(4.5,.02,.6,6.3,.71,3.1,M('#7c1d18'));posa('pistola',5.3,.76,3.05,.5,false,5.3,2.1).children[0].rotation.z=Math.PI/2;posa('revolver',6.7,.76,3.05,.5,false,6.7,2.1).children[0].rotation.z=Math.PI/2;preu('pistola',5.3,.5,2.74,Math.PI);preu('revolver',6.7,.5,2.74,Math.PI);bx(.4,.28,.34,8.1,1.22,3.15,M('#2a2d30'));bx(.3,.2,.03,8.1,1.42,3.3,M('#1a3b57'));F.push([3.95,8.65,2.65,3.55])}
